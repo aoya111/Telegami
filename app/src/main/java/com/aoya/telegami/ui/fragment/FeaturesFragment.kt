@@ -3,6 +3,7 @@ package com.aoya.telegami.ui.fragment
 import android.os.Bundle
 import android.view.View
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceDataStore
 import androidx.preference.PreferenceFragmentCompat
 import com.aoya.telegami.R
@@ -13,6 +14,8 @@ import com.aoya.telegami.ui.util.setEdge2EdgeFlags
 import com.aoya.telegami.ui.util.setupToolbar
 import com.aoya.telegami.util.toPascalCase
 import dev.androidbroadcast.vbpd.viewBinding
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 class FeaturesFragment :
     Fragment(R.layout.fragment_settings),
@@ -32,11 +35,23 @@ class FeaturesFragment :
 
         setEdge2EdgeFlags(binding.root)
 
+        val wasReady = PrefManager.serviceReady.value
         if (childFragmentManager.findFragmentById(R.id.settings_container) == null) {
             childFragmentManager
                 .beginTransaction()
                 .replace(R.id.settings_container, SettingsPreferenceFragment())
                 .commit()
+        }
+        if (!wasReady) {
+            // The prefs rendered before the service bound are all defaults;
+            // rebuild the screen once it is available.
+            viewLifecycleOwner.lifecycleScope.launch {
+                PrefManager.serviceReady.first { it }
+                childFragmentManager
+                    .beginTransaction()
+                    .replace(R.id.settings_container, SettingsPreferenceFragment())
+                    .commit()
+            }
         }
     }
 

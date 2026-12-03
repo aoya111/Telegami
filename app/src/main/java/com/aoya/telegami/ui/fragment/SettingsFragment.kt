@@ -20,6 +20,7 @@ import com.aoya.telegami.ui.util.setupToolbar
 import com.aoya.telegami.util.PackageHelper.findEnabledAppComponent
 import com.google.android.material.color.DynamicColors
 import dev.androidbroadcast.vbpd.viewBinding
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 class SettingsFragment :
@@ -44,11 +45,21 @@ class SettingsFragment :
             PrefManager.isLauncherIconInvisible.emit(findEnabledAppComponent(telegamiApp) == null)
         }
 
+        val wasReady = PrefManager.serviceReady.value
         if (childFragmentManager.findFragmentById(R.id.settings_container) == null) {
             childFragmentManager
                 .beginTransaction()
                 .replace(R.id.settings_container, SettingsPreferenceFragment())
                 .commit()
+        }
+        if (!wasReady) {
+            viewLifecycleOwner.lifecycleScope.launch {
+                PrefManager.serviceReady.first { it }
+                childFragmentManager
+                    .beginTransaction()
+                    .replace(R.id.settings_container, SettingsPreferenceFragment())
+                    .commit()
+            }
         }
     }
 

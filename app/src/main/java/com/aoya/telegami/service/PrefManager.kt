@@ -12,6 +12,9 @@ import com.aoya.telegami.util.logw
 import io.github.libxposed.service.XposedService
 import io.github.libxposed.service.XposedServiceHelper
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.runBlocking
 
 object PrefManager {
@@ -25,6 +28,12 @@ object PrefManager {
     @Volatile
     private var xposedService: XposedService? = null
 
+    // Writes made before the service binds would otherwise be dropped, and the
+    // settings screen would render every switch as off.
+    private val pendingWrites = LinkedHashMap<String, Any>()
+    private val _serviceReady = MutableStateFlow(false)
+    val serviceReady: StateFlow<Boolean> = _serviceReady.asStateFlow()
+
     val isLauncherIconInvisible = MutableSharedFlow<Boolean>(replay = 1)
 
     fun init() {
@@ -32,12 +41,15 @@ object PrefManager {
             object : XposedServiceHelper.OnServiceListener {
                 override fun onServiceBind(service: XposedService) {
                     xposedService = service
+                    flushPendingWrites()
+                    _serviceReady.value = true
                     logi("Connected to LibXposed remote preferences")
                 }
 
                 override fun onServiceDied(service: XposedService) {
                     if (xposedService === service) {
                         xposedService = null
+                        _serviceReady.value = false
                         logw("Disconnected from LibXposed remote preferences")
                     }
                 }
@@ -49,14 +61,44 @@ object PrefManager {
         featureKey: String,
         enabled: Boolean,
     ) {
-        featurePreferences()?.edit()?.putBoolean(featureKey, enabled)?.apply()
+        val preferences = featurePreferences()
+        if (preferences != null) {
+            preferences.edit().putBoolean(featureKey, enabled).apply()
+        } else {
+            synchronized(pendingWrites) { pendingWrites[featureKey] = enabled }
+        }
     }
 
     fun setFeatureValue(
         featureKey: String,
         value: Int,
     ) {
-        featurePreferences()?.edit()?.putInt(featureKey, value)?.apply()
+        val preferences = featurePreferences()
+        if (preferences != null) {
+            preferences.edit().putInt(featureKey, value).apply()
+        } else {
+            synchronized(pendingWrites) { pendingWrites[featureKey] = value }
+        }
+    }
+
+    private fun flushPendingWrites() {
+        val preferences = featurePreferences()
+        if (preferences == null) return
+        val writes =
+            synchronized(pendingWrites) {
+                if (pendingWrites.isEmpty()) return
+                val copy = LinkedHashMap(pendingWrites)
+                pendingWrites.clear()
+                copy
+            }
+        val editor = preferences.edit()
+        writes.forEach { (key, value) ->
+            when (value) {
+                is Boolean -> editor.putBoolean(key, value)
+                is Int -> editor.putInt(key, value)
+            }
+        }
+        editor.apply()
     }
 
     fun isFeatureEnabled(featureKey: String): Boolean = featurePreferences()?.getBoolean(featureKey, false) ?: false
