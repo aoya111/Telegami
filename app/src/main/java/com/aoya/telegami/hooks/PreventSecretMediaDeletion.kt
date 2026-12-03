@@ -317,9 +317,11 @@ object PreventSecretMediaDeletion {
                     null,
                 ) {
                     decryptedFile.delete()
-                    BulletinFactory
-                        .createSaveToGalleryBulletin(viewer.containerView, viewer.isVideo, null)
-                        .show()
+                    runCatching {
+                        BulletinFactory
+                            .createSaveToGalleryBulletin(viewer.containerView, viewer.isVideo, null)
+                            .show()
+                    }
                 }
             }.onFailure {
                 decryptedFile.delete()
