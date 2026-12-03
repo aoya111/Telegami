@@ -1,7 +1,6 @@
 package com.aoya.telegami.hooks
 
 import android.text.TextUtils
-import com.aoya.telegami.Telegami
 import com.aoya.telegami.service.Config
 import com.aoya.telegami.virt.messenger.MessagesStorage
 import com.aoya.telegami.virt.messenger.NotificationCenter
@@ -50,11 +49,7 @@ object ShowDeletedMessages {
                         return@intercept chain.proceed(args.toTypedArray())
                     }
                     val (dialogId, mIds) =
-                        if (Telegami.packageName == "xyz.nextalone.nagram") {
-                            Pair(args[4] as Long, args[0] as ArrayList<Int>)
-                        } else {
-                            Pair(args[0] as Long, args[1] as ArrayList<Int>)
-                        }
+                        Pair(args[0] as Long, args[1] as ArrayList<Int>)
 
                     val db = MessagesStorage(chain.thisObject!!).database
 

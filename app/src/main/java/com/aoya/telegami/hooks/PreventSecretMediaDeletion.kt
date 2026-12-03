@@ -73,34 +73,7 @@ object PreventSecretMediaDeletion {
         }.onFailure {
             Log.w("Telegami", "secret-media closePhoto hook unavailable: ${it.message}")
         }
-        if (Telegami.packageName == "xyz.nextalone.nagram") {
-            val cName1 = "org.telegram.ui.Stories.StoriesStorage\$\$ExternalSyntheticLambda5"
-
-            val lambdaClass = classLoader.loadClass(cName1)
-            val run = lambdaClass.declaredMethods.first { it.name == "run" }.apply { isAccessible = true }
-            xposed.hook(run).intercept { chain ->
-                val args = chain.args.toMutableList()
-                var result: Any? = null
-                var hasResult = false
-                try {
-                    if (!Config.isFeatureEnabled("PreventSecretMediaDeletion")) {
-                        return@intercept chain.proceed(args.toTypedArray())
-                    }
-                    val dialogId =
-                        lambdaClass.getDeclaredField("f\$1").apply { isAccessible = true }.get(chain.thisObject) as? Long
-                            ?: return@intercept chain.proceed(args.toTypedArray())
-                    val mIds =
-                        lambdaClass.getDeclaredField("f\$2").apply { isAccessible = true }.get(chain.thisObject) as? ArrayList<Int>
-                            ?: return@intercept chain.proceed(args.toTypedArray())
-                    if (Globals.handleDeletedMessages(dialogId, mIds)) return@intercept chain.proceed(args.toTypedArray())
-                    hasResult = true
-                } catch (throwable: Throwable) {
-                    Log.e("Telegami", "Hook callback failed before ${run.name}", throwable)
-                }
-                if (!hasResult) result = chain.proceed(args.toTypedArray())
-                result
-            }
-        } else if (Telegami.packageName == "tw.nekomimi.nekogram") {
+        if (Telegami.packageName == "tw.nekomimi.nekogram") {
             // 13.2.2 official removed MessagesStorage.emptyMessagesMedia:
             // media is no longer emptied separately from the message row, so
             // only the Nekogram inlined lambda needs the extra hook.

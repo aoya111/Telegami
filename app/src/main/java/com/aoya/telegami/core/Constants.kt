@@ -9,21 +9,14 @@ object Constants {
     const val GITHUB_REPO = "https://github.com/aoya111/Telegami"
     const val TELEGRAM_CHANNEL = "https://t.me/TGamiApp"
 
+    // Only clients that have an obfuscation mapping in assets. XposedInit
+    // ignores every other package, so listing them only hides that they are
+    // unsupported.
     val SUPPORTED_TELEGRAM_PACKAGES =
-        mapOf(
-            "it.octogram.android" to "Octogram",
-            "nu.gpu.nagram" to "NagramX",
-            "org.forkclient.messenger.beta" to "Forkgram GH",
-            "org.forkgram.messenger" to "Forkgram",
-            "org.telegram.group" to "Turrit",
-            "org.telegram.messenger" to "Telegram",
-            "org.telegram.messenger.beta" to "Telegram Beta",
-            "org.telegram.messenger.web" to "Telegram Web",
-            "org.telegram.plus" to "Telegram Plus",
-            "tw.nekomimi.nekogram" to "Nekogram",
-            "uz.unnarsx.cherrygram" to "Cherrygram",
-            "xyz.nextalone.nagram" to "Nagram",
+        setOf(
+            "it.octogram.android",
+            "org.telegram.messenger",
+            "tw.nekomimi.nekogram",
+            "uz.unnarsx.cherrygram",
         )
-
-    val SUPPORTED_TELEGRAM_PACKAGES_LIST = SUPPORTED_TELEGRAM_PACKAGES.keys.toList()
 }

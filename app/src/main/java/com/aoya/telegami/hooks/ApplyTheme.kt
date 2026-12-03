@@ -15,7 +15,7 @@ object ApplyTheme {
     const val PEER_COLOR_ACTIVITY_CN = "org.telegram.ui.PeerColorActivity"
     const val USER_CONFIG_CN = "org.telegram.messenger.UserConfig"
     fun install(xposed: XposedInterface, classLoader: ClassLoader) {
-        if (Telegami.packageName in listOf("uz.unnarsx.cherrygram", "xyz.nextalone.nagram")) return
+        if (Telegami.packageName == "uz.unnarsx.cherrygram") return
         val applyMethod =
             runCatching { classLoader.findMethod(PEER_COLOR_ACTIVITY_CN, "apply") }.getOrNull()
         if (applyMethod == null) {
