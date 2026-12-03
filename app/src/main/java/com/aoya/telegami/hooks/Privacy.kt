@@ -12,11 +12,16 @@ import com.aoya.telegami.core.i18n.TranslationManager as i18n
 import com.aoya.telegami.core.obfuscate.ResolverManager as resolver
 import android.util.Log
 import io.github.libxposed.api.XposedInterface
+import java.util.concurrent.ConcurrentHashMap
 
 object Privacy {
     const val CONNECTIONS_MANAGER_CN = "org.telegram.tgnet.ConnectionsManager"
     const val PROFILE_ACTIVITY_CN = "org.telegram.ui.ProfileActivity"
     const val MESSAGES_CONTROLLER_CN = "org.telegram.messenger.MessagesController"
+
+    private const val REACTION_READ_DEBOUNCE_MS = 2_000L
+    private const val REACTION_READ_CACHE_LIMIT = 5_000
+    private val recentReactionReads = ConcurrentHashMap<Long, Long>()
 
     fun install(xposed: XposedInterface, classLoader: ClassLoader) {
         val classOf: (String) -> Class<*> = { classLoader.loadClass(resolver.get(it)) }
@@ -139,7 +144,14 @@ object Privacy {
                     val topicId = args.getOrNull(5) as? Long ?: 0L
                     val controller = chain.thisObject
                     if (controller != null && dialogId != 0L) {
-                        markReactionsRead(markReactionsAsRead, controller, dialogId, topicId)
+                        val now = System.currentTimeMillis()
+                        val previous = recentReactionReads.put(dialogId, now)
+                        if (previous == null || now - previous >= REACTION_READ_DEBOUNCE_MS) {
+                            if (recentReactionReads.size > REACTION_READ_CACHE_LIMIT) {
+                                recentReactionReads.clear()
+                            }
+                            markReactionsRead(markReactionsAsRead, controller, dialogId, topicId)
+                        }
                     }
                 } catch (throwable: Throwable) {
                     Log.e("Telegami", "Hook callback failed after ${markDialogAsRead.name}", throwable)
