@@ -55,10 +55,14 @@ class SettingsFragment :
         if (!wasReady) {
             viewLifecycleOwner.lifecycleScope.launch {
                 PrefManager.serviceReady.first { it }
-                childFragmentManager
-                    .beginTransaction()
-                    .replace(R.id.settings_container, SettingsPreferenceFragment())
-                    .commit()
+                // Only refresh the root list; the user may have opened a
+                // sub-screen while the service was binding.
+                if (childFragmentManager.findFragmentById(R.id.settings_container) is SettingsPreferenceFragment) {
+                    childFragmentManager
+                        .beginTransaction()
+                        .replace(R.id.settings_container, SettingsPreferenceFragment())
+                        .commit()
+                }
             }
         }
     }
