@@ -23,6 +23,26 @@ Essential information for agents working on the Telegami Xposed module project.
 ./gradlew bumpVersion -Ptype=major
 ```
 
+`assembleRelease` is signed when `keystore.properties` exists; without it the
+build produces `app-release-unsigned.apk`, so debug builds and tests work on a
+fresh clone.
+
+## Releasing
+
+`bumpVersion` writes `version.properties` after the build starts, so run it as
+its own step, then build:
+
+```bash
+./gradlew bumpVersion -Ptype=patch   # or minor/major
+git add version.properties && git commit -m "chore: bump version"
+
+VERSION=$(sed -n 's/^versionName=//p' version.properties)
+git tag "v$VERSION"                  # must equal versionName; the workflow rejects other tags
+git push origin main "v$VERSION"     # publishes APK + SHA256 under this tag
+```
+
+Tags are plain `vX.Y.Z`. `versionCode` is not part of the tag.
+
 ## Testing
 
 ```bash
