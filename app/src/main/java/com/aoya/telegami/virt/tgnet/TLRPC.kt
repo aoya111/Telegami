@@ -60,7 +60,7 @@ class TLRPC {
             get() = fieldId.get<Long>()!!
 
         val username: String
-            get() = fieldUsername.get()!! as? String ?: ""
+            get() = fieldUsername.get() as? String ?: ""
 
         private val fieldPremium by lazy {
             instance
