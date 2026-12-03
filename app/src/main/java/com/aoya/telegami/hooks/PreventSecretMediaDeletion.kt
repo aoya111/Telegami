@@ -221,6 +221,7 @@ object PreventSecretMediaDeletion {
         viewer: SecretMediaViewer,
         msgObj: MessageObject,
     ) {
+        SecretMedia.sweepTempFiles()
         val file = FileLoader.getInstance(viewer.currentAccount).getPathToMessage(msgObj.messageOwner)
         val menu = viewer.actionBar.menu ?: viewer.actionBar.createMenu()
         val gallery = galleryDrawable ?: return

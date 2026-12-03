@@ -9,6 +9,8 @@ import java.io.FileOutputStream
 object SecretMedia {
     private const val VIDEO_CHUNK_SIZE = 1024 * 1024 // 1MB
     private const val IMAGE_CHUNK_SIZE = 512 * 1024 // 512KB
+    private const val TEMP_PREFIX = "temp_decrypt_"
+    private const val TEMP_MAX_AGE_MS = 60 * 60 * 1000L
 
     /**
      * Decrypts a secret media file to a temporary file
@@ -28,13 +30,29 @@ object SecretMedia {
         val chunkSize = if (isVideo) VIDEO_CHUNK_SIZE else IMAGE_CHUNK_SIZE
 
         val tempDir = FileLoader.getDirectory(FileLoader.MEDIA_DIR_CACHE)
-        val outputFile = File(tempDir, "temp_decrypt_${System.currentTimeMillis()}.$extension")
+        val outputFile = File(tempDir, "$TEMP_PREFIX${System.currentTimeMillis()}.$extension")
 
         return if (decryptToFile(encryptedFile, keyFile, outputFile, chunkSize)) {
             outputFile
         } else {
             outputFile.delete()
             null
+        }
+    }
+
+    /**
+     * Deletes decrypted leftovers whose save callback never ran (permission
+     * dialog dismissed, process killed).
+     */
+    fun sweepTempFiles() {
+        runCatching {
+            val directory = FileLoader.getDirectory(FileLoader.MEDIA_DIR_CACHE)
+            val cutoff = System.currentTimeMillis() - TEMP_MAX_AGE_MS
+            directory.listFiles()?.forEach { file ->
+                if (file.name.startsWith(TEMP_PREFIX) && file.lastModified() < cutoff) {
+                    file.delete()
+                }
+            }
         }
     }
 
