@@ -29,18 +29,22 @@ class ItemOptions private constructor(
         onClickListener: Runnable,
     ): ItemOptions =
         apply {
-            if (Telegami.packageName in FOUR_ARGUMENT_ADD_CLIENTS) {
-                instance
-                    .asResolver()
-                    .firstMethod {
-                        name = resolver.getMethod(objPath, "add")
-                        parameters(
-                            Int::class.javaPrimitiveType!!,
-                            CharSequence::class.java,
-                            Runnable::class.java,
-                            Boolean::class.javaPrimitiveType!!,
-                        )
-                    }.invoke(iconResId, text, onClickListener, false)
+            val withFlag =
+                runCatching {
+                    instance
+                        .asResolver()
+                        .firstMethod {
+                            name = resolver.getMethod(objPath, "add")
+                            parameters(
+                                Int::class.javaPrimitiveType!!,
+                                CharSequence::class.java,
+                                Runnable::class.java,
+                                Boolean::class.javaPrimitiveType!!,
+                            )
+                        }
+                }.getOrNull()
+            if (withFlag != null) {
+                withFlag.invoke(iconResId, text, onClickListener, false)
             } else {
                 instance
                     .asResolver()
@@ -64,12 +68,6 @@ class ItemOptions private constructor(
         private const val OBJ_PATH = "org.telegram.ui.Components.ItemOptions"
 
         fun from(instance: Any): ItemOptions = ItemOptions(instance)
-
-        private val FOUR_ARGUMENT_ADD_CLIENTS =
-            setOf(
-                "org.telegram.messenger",
-                "tw.nekomimi.nekogram",
-            )
 
         fun makeOptions(
             container: ViewGroup,

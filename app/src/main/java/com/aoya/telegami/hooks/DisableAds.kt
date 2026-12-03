@@ -60,7 +60,7 @@ object DisableAds {
                         ?.remove("promo_dialog_type")
                         ?.remove("promo_psa_message")
                         ?.remove("promo_psa_type")
-                        ?.commit()
+                        ?.apply()
                 }.onFailure {
                     Log.w("Telegami", "Failed to clear proxy promo prefs: ${it.message}")
                 }
