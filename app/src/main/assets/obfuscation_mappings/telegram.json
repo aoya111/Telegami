@@ -175,6 +175,14 @@
           "hint": "boolean (long dialogId)",
           "obfuscated": "A2"
         },
+        "markDialogAsRead": {
+          "hint": "void (long dialogId, int maxId, int count, int pts, boolean wasRead, long topicId, int beforeCount, boolean readNow, int type)",
+          "obfuscated": "j3"
+        },
+        "markReactionsAsRead": {
+          "hint": "void (long dialogId, long topicId), sends messages.readReactions",
+          "obfuscated": "t3"
+        },
         "removePromoDialog": {
           "hint": "no-arg, hides promo dialog",
           "obfuscated": "j2"

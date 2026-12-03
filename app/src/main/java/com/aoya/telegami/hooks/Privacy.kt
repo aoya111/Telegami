@@ -16,6 +16,7 @@ import io.github.libxposed.api.XposedInterface
 object Privacy {
     const val CONNECTIONS_MANAGER_CN = "org.telegram.tgnet.ConnectionsManager"
     const val PROFILE_ACTIVITY_CN = "org.telegram.ui.ProfileActivity"
+    const val MESSAGES_CONTROLLER_CN = "org.telegram.messenger.MessagesController"
 
     fun install(xposed: XposedInterface, classLoader: ClassLoader) {
         val classOf: (String) -> Class<*> = { classLoader.loadClass(resolver.get(it)) }
@@ -122,6 +123,31 @@ object Privacy {
             result
         }
 
+        if (Config.isFeatureEnabled("HideSeenPrivateChat") || Config.isFeatureEnabled("HideSeenChannel")) {
+            runCatching {
+                val markDialogAsRead = classLoader.findMethod(MESSAGES_CONTROLLER_CN, "markDialogAsRead", 9)
+                val markReactionsAsRead = classLoader.findMethod(MESSAGES_CONTROLLER_CN, "markReactionsAsRead", 2)
+                xposed.hook(markDialogAsRead).intercept { chain ->
+                    val result = chain.proceed(chain.args.toTypedArray())
+                    try {
+                        val args = chain.args
+                        val dialogId = args.getOrNull(0) as? Long ?: 0L
+                        // Args: dialogId, maxId, count, pts, wasRead, topicId, ...
+                        val topicId = args.getOrNull(5) as? Long ?: 0L
+                        val controller = chain.thisObject
+                        if (controller != null && dialogId != 0L) {
+                            markReactionsRead(markReactionsAsRead, controller, dialogId, topicId)
+                        }
+                    } catch (throwable: Throwable) {
+                        Log.e("Telegami", "Hook callback failed after ${markDialogAsRead.name}", throwable)
+                    }
+                    result
+                }
+            }.onFailure {
+                logd("[PrivacyHook] markDialogAsRead hook unavailable: ${it.message}")
+            }
+        }
+
         if (Config.isFeatureEnabled("HideOnlineStatus")) {
             val updateProfileData = classLoader.findMethod(PROFILE_ACTIVITY_CN, "updateProfileData")
             xposed.hook(updateProfileData).intercept { chain ->
@@ -158,6 +184,27 @@ object Privacy {
             }.onFailure {
                 Log.w("Telegami", "HideOnlineStatus updateOnlineText unavailable: ${it.message}")
             }
+        }
+    }
+
+    /**
+     * Opening a chat marks the dialog read through MessagesController, but
+     * HideSeen swallows the resulting readHistory request, so the server never
+     * clears the dialog's unread-reaction state and the badge stays forever.
+     * Send messages.readReactions separately, which clears reactions without
+     * exposing the message read state.
+     */
+    private fun markReactionsRead(
+        markReactionsAsRead: java.lang.reflect.Method,
+        controller: Any,
+        dialogId: Long,
+        topicId: Long,
+    ) {
+        runCatching {
+            markReactionsAsRead.invoke(controller, dialogId, topicId)
+            logd("[PrivacyHook] cleared unread reactions for $dialogId")
+        }.onFailure {
+            logd("[PrivacyHook] markReactionsRead skipped: ${it.message}")
         }
     }
 

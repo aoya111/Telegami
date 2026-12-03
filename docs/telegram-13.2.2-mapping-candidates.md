@@ -180,6 +180,8 @@ of `PreventSecretMediaDeletion`.
 | `MessagesController.isChatNoForwardsById` | `A2` | `boolean (long)`, user/channel dispatch |
 | `MessagesController.getChat` | `M0` | `TLRPC.Chat (Long)` |
 | `MessagesController.deleteMessages` | `b0` | 12-param delete entry point |
+| `MessagesController.markDialogAsRead` | `j3` | `void (long dialogId, int maxId, int count, int pts, boolean wasRead, long topicId, int beforeCount, boolean readNow, int type)`; creates the read tasks |
+| `MessagesController.markReactionsAsRead` | `t3` | `void (long dialogId, long topicId)`; clears `unread_reactions_count` and sends `TL_messages_readReactions` |
 | `UserConfig.getInstance` | `i` | `public static d20 i(int)` |
 | `UserConfig.getClientUserId` | `e` | `() -> long` |
 | `UserConfig.getCurrentUser` | `f` | `() -> TLRPC.User` |

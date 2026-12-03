@@ -351,6 +351,27 @@ Class hierarchies can hide fields. If a field is declared on a base class
 (`l42`) but the runtime object is a subclass (`asd`), the lookup must search
 superclasses. Add `superclass()` to the field condition.
 
+### Unread reactions never clear while HideSeen is active
+
+HideSeen swallows `messages.readHistory`, but the server clears a dialog's
+`unread_reactions_count` as part of that read. With the request suppressed, the
+reaction badge/pill stays forever.
+
+Do not try to fix this from the TL-request hook: the read request is not always
+sent (the client keeps the chat "unread" locally), and the merged request
+classes make identity checks fragile.
+
+Hook `MessagesController.markDialogAsRead` instead, which runs whenever the app
+marks a dialog read, and call `MessagesController.markReactionsAsRead` from it:
+
+```text
+Nekogram 13.2.2:  markDialogAsRead -> d3   markReactionsAsRead -> n3
+Telegram 13.2.2:  markDialogAsRead -> j3   markReactionsAsRead -> t3
+```
+
+`markReactionsAsRead(dialogId, topicId)` clears the local counter, persists it,
+and sends `messages.readReactions` (no message read receipt is exposed).
+
 ---
 
 ## 6. Troubleshooting

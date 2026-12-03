@@ -267,9 +267,17 @@
           "hint": null,
           "obfuscated": "t2"
         },
+        "markDialogAsRead": {
+          "hint": "void (long dialogId, int maxId, int count, int pts, boolean wasRead, long topicId, int beforeCount, boolean readNow, int type)",
+          "obfuscated": "d3"
+        },
         "markDialogMessageAsDeleted": {
           "hint": null,
           "obfuscated": "f3"
+        },
+        "markReactionsAsRead": {
+          "hint": "void (long dialogId, long topicId), sends messages.readReactions",
+          "obfuscated": "n3"
         },
         "removePromoDialog": {
           "hint": null,
