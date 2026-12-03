@@ -53,6 +53,13 @@ git push origin main "v$VERSION"     # publishes APK + SHA256 under this tag
 
 Tags are plain `vX.Y.Z`. `versionCode` is not part of the tag.
 
+The release workflow mirrors the APK to
+`Xposed-Modules-Repo/com.aoya.telegami` using `XPOSED_REPO_TOKEN`. That token
+needs write access to the store repo (a classic PAT with `repo` scope works;
+fine-grained tokens fail for outside collaborators). The store tags releases
+as `<versionCode>-<versionName>`. The manual `Sync to Xposed-Modules-Repo`
+workflow backfills an older release.
+
 ## Testing
 
 ```bash

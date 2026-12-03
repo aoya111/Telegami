@@ -1,6 +1,8 @@
 name: Sync to Xposed-Modules-Repo
 
 on:
+  # Only fires for releases published in the UI; releases created by the
+  # Build & Release workflow use GITHUB_TOKEN and mirror inline instead.
   release:
     types: [published]
 
@@ -44,9 +46,22 @@ jobs:
           NAME="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json name --jq '.name')"
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body --jq '.body // ""' > release_body.md
 
-          echo "Syncing release $TAG ($NAME)"
+          # The store tags releases as <versionCode>-<versionName>; the asset
+          # name is the source of both, e.g. Telegami-3.2.36-30236.apk.
+          ASSET="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' \
+            | sed -nE 's/^Telegami-(.+)-([0-9]+)\.apk$/\1 \2/p' | head -1)"
+          if [ -z "$ASSET" ]; then
+            echo "No Telegami-<version>-<code>.apk asset on $TAG" >&2
+            exit 1
+          fi
+          VERSION_NAME="${ASSET% *}"
+          VERSION_CODE="${ASSET##* }"
+
+          echo "Syncing $TAG ($NAME) as $VERSION_CODE-$VERSION_NAME"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "version_name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
+          echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
 
       - name: Download release assets
         uses: robinraju/release-downloader@28fc21f50d76778e7023361aa1f863e717d3d56f # v1
@@ -60,8 +75,8 @@ jobs:
         with:
           repository: Xposed-Modules-Repo/com.aoya.telegami
           token: ${{ secrets.XPOSED_REPO_TOKEN }}
-          tag_name: ${{ steps.release.outputs.tag }}
-          name: ${{ steps.release.outputs.name }}
+          tag_name: ${{ steps.release.outputs.version_code }}-${{ steps.release.outputs.version_name }}
+          name: "Telegami v${{ steps.release.outputs.version_name }} (${{ steps.release.outputs.version_code }})"
           body_path: release_body.md
           files: |
             *.apk

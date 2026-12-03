@@ -87,3 +87,17 @@ jobs:
             app/build/outputs/apk/release/${{ steps.version.outputs.apk_name }}.apk.sha256
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # Runs in the same job: release events created with GITHUB_TOKEN do not
+      # trigger other workflows, so a separate `on: release` job never fires.
+      - name: Sync to Xposed-Modules-Repo
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3
+        with:
+          repository: Xposed-Modules-Repo/com.aoya.telegami
+          token: ${{ secrets.XPOSED_REPO_TOKEN }}
+          # The store repo tags releases as <versionCode>-<versionName>.
+          tag_name: ${{ steps.version.outputs.version_code }}-${{ steps.version.outputs.version_name }}
+          name: "Telegami v${{ steps.version.outputs.version_name }} (${{ steps.version.outputs.version_code }})"
+          files: |
+            app/build/outputs/apk/release/${{ steps.version.outputs.apk_name }}.apk
+            app/build/outputs/apk/release/${{ steps.version.outputs.apk_name }}.apk.sha256
