@@ -247,8 +247,10 @@ def simple_type(value: str) -> str:
     value = value.strip()
     value = value.replace("<", "").replace(">", "")
     value = value.replace("...", "[]")
-    value = re.sub(r"[^A-Za-z0-9_$\[\]]", "", value)
+    # Split before sanitising: the regex drops dots, which would otherwise
+    # make "java.lang.String" and "String" unequal and break hint matching.
     value = value.split(".")[-1].split("$")[-1]
+    value = re.sub(r"[^A-Za-z0-9_$\[\]]", "", value)
     return value.lower()
 
 

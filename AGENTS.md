@@ -64,6 +64,9 @@ Tags are plain `vX.Y.Z`. `versionCode` is not part of the tag.
 
 # Run tests with detailed output
 ./gradlew test --info
+
+# Mapping script tests (stdlib unittest, no extra dependency)
+uv run python -m unittest discover -s tests
 ```
 
 ## Lint and Code Quality
