@@ -68,27 +68,22 @@ object MarkMessages {
                 var timeStr = msgCell.currentTimeString
                 var timeTextWidth = msgCell.timeTextWidth
                 var timeWidth = msgCell.timeWidth
-                var customDrawableWidth = 0
 
                 var isDeleted = false
                 val oldWidth = ceil(Theme.chatTimePaint.measureText(timeStr, 0, timeStr.length)).toInt()
                 if (isMarkDeletedEnabled) {
-                    isDeleted = Globals.isDeletedMessage(dialogId, mid)
-                    if (isDeleted) {
-                        val msg = Globals.getDeletedMessage(dialogId, mid)!!
-                        timeStr = MessageHelper.createDeletedString(msg)
+                    val deleted = Globals.getDeletedMessage(dialogId, mid)
+                    isDeleted = deleted != null
+                    if (deleted != null) {
+                        timeStr = MessageHelper.createDeletedString(deleted)
                         val newWidth = ceil(Theme.chatTimePaint.measureText(timeStr, 0, timeStr.length)).toInt()
 
                         val dwidth = newWidth - oldWidth
-                        if (dwidth != 0) {
-                            customDrawableWidth = deleteDrawableWidth
-                            if (customDrawableWidth != 0) {
-                                val drawableAdjustment =
-                                    customDrawableWidth * (Theme.chatTimePaint.textSize - AndroidUtilities.dp(2.0f)) /
-                                        customDrawableWidth
-                                timeTextWidth += drawableAdjustment.toInt() + dwidth
-                                timeWidth += drawableAdjustment.toInt() + 5 * dwidth / 6
-                            }
+                        if (dwidth != 0 && deleteDrawableWidth != 0) {
+                            val drawableAdjustment =
+                                (Theme.chatTimePaint.textSize - AndroidUtilities.dp(2.0f)).toInt()
+                            timeTextWidth += drawableAdjustment + dwidth
+                            timeWidth += drawableAdjustment + 5 * dwidth / 6
                         }
                     }
                 }
@@ -104,17 +99,11 @@ object MarkMessages {
                         val newWidth = ceil(Theme.chatTimePaint.measureText(timeStr, 0, timeStr.length)).toInt()
 
                         val dwidth = newWidth - oldWidth
-                        if (dwidth != 0) {
-                            customDrawableWidth = editDrawableWidth
-
-                            timeTextWidth = msgCell.timeTextWidth
-                            if (customDrawableWidth != 0) {
-                                val drawableAdjustment =
-                                    customDrawableWidth * (Theme.chatTimePaint.textSize - AndroidUtilities.dp(2.0f)) /
-                                        customDrawableWidth
-                                timeTextWidth += drawableAdjustment.toInt() + dwidth
-                                timeWidth += drawableAdjustment.toInt() + 5 * dwidth / 6
-                            }
+                        if (dwidth != 0 && editDrawableWidth != 0) {
+                            val drawableAdjustment =
+                                (Theme.chatTimePaint.textSize - AndroidUtilities.dp(2.0f)).toInt()
+                            timeTextWidth += drawableAdjustment + dwidth
+                            timeWidth += drawableAdjustment + 5 * dwidth / 6
                         }
                     }
                 }
