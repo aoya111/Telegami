@@ -2,6 +2,7 @@ package com.aoya.telegami.hooks
 
 import android.graphics.drawable.Drawable
 import android.util.Log
+import android.app.AlertDialog
 import android.view.View
 import android.widget.FrameLayout
 import com.aoya.telegami.Telegami
@@ -9,6 +10,7 @@ import com.aoya.telegami.service.Config
 import com.aoya.telegami.util.SecretMedia
 import com.aoya.telegami.util.findMethod
 import com.aoya.telegami.virt.messenger.FileLoader
+import com.aoya.telegami.virt.messenger.LocaleController
 import com.aoya.telegami.virt.messenger.MediaController
 import com.aoya.telegami.virt.messenger.MessageObject
 import com.aoya.telegami.virt.ui.SecretMediaViewer
@@ -227,36 +229,62 @@ object PreventSecretMediaDeletion {
         val downloadItem = (menu.getItem(GALLERY_MENU_ID) ?: menu.addItem(GALLERY_MENU_ID, gallery)) as FrameLayout
         downloadItem.setOnClickListener(
             View.OnClickListener {
-                // Never let a mapping/host failure in this click handler take
-                // the whole app down.
-                runCatching {
-                    val decryptedFile = SecretMedia.decrypt(file, viewer.isVideo)
-                    if (decryptedFile == null) {
-                        Log.w("Telegami", "Failed to decrypt secret media: $file")
-                        return@OnClickListener
-                    }
-                    runCatching {
-                        MediaController.saveFile(
-                            decryptedFile.toString(),
-                            viewer.parentActivity,
-                            0,
-                            null,
-                            null,
-                        ) {
-                            decryptedFile.delete()
-                            BulletinFactory
-                                .createSaveToGalleryBulletin(viewer.containerView, viewer.isVideo, null)
-                                .show()
-                        }
-                    }.onFailure {
-                        decryptedFile.delete()
-                        throw it
-                    }
-                }.onFailure {
-                    Log.e("Telegami", "Failed to save secret media", it)
-                }
+                confirmSave(viewer, file)
             },
         )
         (viewer.secretDeleteTimer as? View)?.visibility = View.GONE
+    }
+
+    /**
+     * Decrypting creates a plaintext copy in the cache, so ask first: the
+     * cancel path must not leave anything behind.
+     */
+    private fun confirmSave(
+        viewer: SecretMediaViewer,
+        file: java.io.File,
+    ) {
+        val activity = viewer.parentActivity ?: return
+        val message = LocaleController.getString(Telegami.getResource("SaveToGallery", "string"), "Save to gallery?")
+        val save = LocaleController.getString(Telegami.getResource("Save", "string"), "Save")
+        val cancel = LocaleController.getString(Telegami.getResource("Cancel", "string"), "Cancel")
+        AlertDialog
+            .Builder(activity)
+            .setMessage(message)
+            .setPositiveButton(save) { _, _ -> saveSecretMedia(viewer, file) }
+            .setNegativeButton(cancel, null)
+            .show()
+    }
+
+    private fun saveSecretMedia(
+        viewer: SecretMediaViewer,
+        file: java.io.File,
+    ) {
+        // Never let a mapping/host failure in this handler take the app down.
+        runCatching {
+            val decryptedFile = SecretMedia.decrypt(file, viewer.isVideo)
+            if (decryptedFile == null) {
+                Log.w("Telegami", "Failed to decrypt secret media: $file")
+                return
+            }
+            runCatching {
+                MediaController.saveFile(
+                    decryptedFile.toString(),
+                    viewer.parentActivity,
+                    0,
+                    null,
+                    null,
+                ) {
+                    decryptedFile.delete()
+                    BulletinFactory
+                        .createSaveToGalleryBulletin(viewer.containerView, viewer.isVideo, null)
+                        .show()
+                }
+            }.onFailure {
+                decryptedFile.delete()
+                throw it
+            }
+        }.onFailure {
+            Log.e("Telegami", "Failed to save secret media", it)
+        }
     }
 }
