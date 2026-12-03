@@ -72,33 +72,6 @@ class ItemOptions private constructor(
             )
 
         fun makeOptions(
-            fragment: Any,
-            scrimView: View,
-            swipeback: Boolean = false,
-            withoutScrollView: Boolean = true,
-            shownFromBottom: Boolean = false,
-        ): ItemOptions =
-            (Telegami.loadClass(resolver.get(OBJ_PATH)) as Class<Any>)
-                .resolve()
-                .firstConstructor {
-                    parameters(VagueType, VagueType, Boolean::class, Boolean::class, Boolean::class)
-                }.create(fragment, scrimView, swipeback, withoutScrollView, shownFromBottom)
-                ?.let { ItemOptions(it) }
-                ?: error("instantiation failed")
-
-        fun makeOptions(
-            fragment: Any,
-            scrimView: View,
-        ): ItemOptions =
-            (Telegami.loadClass(resolver.get(OBJ_PATH)) as Class<Any>)
-                .resolve()
-                .firstConstructor {
-                    parameterCount = 3
-                }.create(fragment, null, scrimView)
-                ?.let { ItemOptions(it) }
-                ?: error("instantiation failed")
-
-        fun makeOptions(
             container: ViewGroup,
             resourcesProvider: Any? = null,
             scrimView: View,

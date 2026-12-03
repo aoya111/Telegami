@@ -1,4 +1,3 @@
-import java.io.FileInputStream
 import java.util.Properties
 
 plugins {
@@ -130,7 +129,6 @@ dependencies {
     implementation(libs.material)
     implementation(libs.androidx.activity)
     implementation(libs.androidx.fragment.ktx)
-    implementation(libs.androidx.recyclerview)
     implementation(libs.androidx.navigation.fragment)
     implementation(libs.androidx.navigation.ui)
     implementation(libs.androidx.constraintlayout)
@@ -138,8 +136,6 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3")
     implementation(libs.com.github.bumptech.glide)
     implementation(libs.dev.androidbroadcast.vbpd)
-    implementation(libs.dev.androidbroadcast.vbpd.reflection)
-    implementation(libs.me.zhanghai.android.appiconloader)
 
     compileOnly(libs.libxposed.api)
     implementation(libs.libxposed.service)
