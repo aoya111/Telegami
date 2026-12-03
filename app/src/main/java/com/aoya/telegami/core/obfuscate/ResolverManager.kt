@@ -44,4 +44,13 @@ object ResolverManager {
         className: String,
         fieldName: String,
     ): String = resolver.getField(className, fieldName)
+
+    /**
+     * Name of R8's merged-class discriminator. Mappings that predate the
+     * entry fall back to the name R8 used for these classes.
+     */
+    fun classIdField(className: String): String {
+        val mapped = getField(className, "\$r8\$classId")
+        return if (mapped == "\$r8\$classId") "a" else mapped
+    }
 }

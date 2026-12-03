@@ -59,8 +59,8 @@ object Privacy {
                     val isNeko = Telegami.packageName == "tw.nekomimi.nekogram"
                     val channelRead =
                         if (isNeko) {
-                            (tlChannelsReadHistoryClass.isInstance(o) && byteField(o) == 2) ||
-                                (tlChannelsReadMessageContentsClass.isInstance(o) && byteField(o) == 1)
+                            (tlChannelsReadHistoryClass.isInstance(o) && byteField(o, "org.telegram.tgnet.TLRPC\$TL_channels_readHistory") == 2) ||
+                                (tlChannelsReadMessageContentsClass.isInstance(o) && byteField(o, "org.telegram.tgnet.TLRPC\$TL_channels_readMessageContents") == 1)
                         } else {
                             tlChannelsReadHistoryClass.isInstance(o) ||
                                 tlChannelsReadMessageContentsClass.isInstance(o)
@@ -68,11 +68,11 @@ object Privacy {
                     val encryptedRead =
                         isNeko &&
                             tlMessagesReadEncHistoryClass.isInstance(o) &&
-                            byteField(o) == 2
+                            byteField(o, "org.telegram.tgnet.TLRPC\$TL_messages_readEncryptedHistory") == 2
                     val privateRead =
                         if (isNeko) {
-                            (tlMessagesReadHistoryClass.isInstance(o) && byteField(o) == 5) ||
-                                (tlMessagesReadMessageContentsClass.isInstance(o) && byteField(o) == 9) ||
+                            (tlMessagesReadHistoryClass.isInstance(o) && byteField(o, "org.telegram.tgnet.TLRPC\$TL_messages_readHistory") == 5) ||
+                                (tlMessagesReadMessageContentsClass.isInstance(o) && byteField(o, "org.telegram.tgnet.TLRPC\$TL_messages_readMessageContents") == 9) ||
                                 encryptedRead
                         } else {
                             tlMessagesReadHistoryClass.isInstance(o) ||
@@ -277,7 +277,10 @@ object Privacy {
         return null
     }
 
-    private fun byteField(request: Any): Int? = (findField(request, "a") as? Byte)?.toInt()
+    private fun byteField(
+        request: Any,
+        className: String,
+    ): Int? = (findField(request, resolver.classIdField(className)) as? Byte)?.toInt()
 
     private fun isSelfProfile(o: ProfileActivity): Boolean = o.myProfile
 }

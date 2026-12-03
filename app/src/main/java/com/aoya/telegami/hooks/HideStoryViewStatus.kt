@@ -39,13 +39,12 @@ object HideStoryViewStatus {
                 }
                 val request = args[0]
                 if (request != null) {
-                    val type = typeOf(request)
                     val isReadStories =
                         readStoriesTl?.isInstance(request) == true ||
-                            (readStoriesClass?.isInstance(request) == true && type == 12)
+                            (readStoriesClass?.isInstance(request) == true && typeOf(request, READ_STORIES_CN) == 12)
                     val isIncrementViews =
                         incrementViewsTl?.isInstance(request) == true ||
-                            (incrementViewsClass?.isInstance(request) == true && type == 10)
+                            (incrementViewsClass?.isInstance(request) == true && typeOf(request, INCREMENT_VIEWS_CN) == 10)
 
                     if (isReadStories) {
                         // The normal read path sends this with a null callback.
@@ -75,12 +74,16 @@ object HideStoryViewStatus {
         }
     }
 
-    private fun typeOf(request: Any): Int? {
+    private fun typeOf(
+        request: Any,
+        className: String,
+    ): Int? {
+        val fieldName = resolver.classIdField(className)
         var clazz: Class<*>? = request.javaClass
         while (clazz != null) {
             val field =
                 clazz.declaredFields.firstOrNull {
-                    it.name == "a" && it.type == Byte::class.javaPrimitiveType
+                    it.name == fieldName && it.type == Byte::class.javaPrimitiveType
                 }
             if (field != null) {
                 field.isAccessible = true

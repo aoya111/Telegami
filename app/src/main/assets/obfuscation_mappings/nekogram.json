@@ -423,13 +423,23 @@
       "obfuscated": "oq3"
     },
     "org.telegram.messenger.stories.IncrementStoryViewsRequest": {
-      "fields": {},
+      "fields": {
+        "$r8$classId": {
+          "hint": "R8 merged-class discriminator",
+          "obfuscated": "a"
+        }
+      },
       "hint": null,
       "methods": {},
       "obfuscated": "fjb"
     },
     "org.telegram.messenger.stories.ReadStoriesRequest": {
-      "fields": {},
+      "fields": {
+        "$r8$classId": {
+          "hint": "R8 merged-class discriminator",
+          "obfuscated": "a"
+        }
+      },
       "hint": null,
       "methods": {},
       "obfuscated": "vfb"
@@ -571,6 +581,10 @@
     },
     "org.telegram.tgnet.TLRPC$TL_channels_readHistory": {
       "fields": {
+        "$r8$classId": {
+          "hint": "R8 merged-class discriminator",
+          "obfuscated": "a"
+        },
         "channel": {
           "hint": null,
           "obfuscated": "b"
@@ -582,6 +596,10 @@
     },
     "org.telegram.tgnet.TLRPC$TL_channels_readMessageContents": {
       "fields": {
+        "$r8$classId": {
+          "hint": "R8 merged-class discriminator",
+          "obfuscated": "a"
+        },
         "channel": {
           "hint": null,
           "obfuscated": "b"
@@ -613,19 +631,34 @@
       "obfuscated": "f4c"
     },
     "org.telegram.tgnet.TLRPC$TL_messages_readEncryptedHistory": {
-      "fields": {},
+      "fields": {
+        "$r8$classId": {
+          "hint": "R8 merged-class discriminator",
+          "obfuscated": "a"
+        }
+      },
       "hint": null,
       "methods": {},
       "obfuscated": "uv6"
     },
     "org.telegram.tgnet.TLRPC$TL_messages_readHistory": {
-      "fields": {},
+      "fields": {
+        "$r8$classId": {
+          "hint": "R8 merged-class discriminator",
+          "obfuscated": "a"
+        }
+      },
       "hint": null,
       "methods": {},
       "obfuscated": "vfb"
     },
     "org.telegram.tgnet.TLRPC$TL_messages_readMessageContents": {
-      "fields": {},
+      "fields": {
+        "$r8$classId": {
+          "hint": "R8 merged-class discriminator",
+          "obfuscated": "a"
+        }
+      },
       "hint": null,
       "methods": {},
       "obfuscated": "pab"
