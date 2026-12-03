@@ -31,6 +31,12 @@ TELEGRAM_VARIANTS = {
 }
 
 
+def version_key(value: str) -> tuple[int, ...]:
+    """Numeric comparison key; "13.2.10" is newer than "13.2.9"."""
+    parts = re.findall(r"\d+", value or "")
+    return tuple(int(part) for part in parts) if parts else (0,)
+
+
 class VersionChecker:
     def __init__(self):
         self.session = requests.Session()
@@ -137,8 +143,8 @@ class VersionChecker:
             result["current_version"] != "Unknown"
             and result["latest_version"] != "Unknown"
         ):
-            # Simple string comparison (assumes semantic versioning)
-            if result["latest_version"] != result["current_version"]:
+            # Numeric comparison: a lower published version is not an update.
+            if version_key(result["latest_version"]) > version_key(result["current_version"]):
                 result["update_available"] = True
 
         # Only update last_checked if something meaningful changed
@@ -314,6 +320,14 @@ def main():
     print(
         f"Total: {len(results)} variants checked, {updates_available} updates available"
     )
+
+    unknown = [result for result in results.values() if result["latest_version"] == "Unknown"]
+    if unknown:
+        names = ", ".join(result["name"] for result in unknown)
+        print(f"::warning::Could not determine the latest version for: {names}")
+        if len(unknown) == len(results):
+            print("::error::No variant could be checked")
+            sys.exit(1)
 
     # Create GitHub issues if requested
     if os.environ.get("CREATE_ISSUES") == "true":
