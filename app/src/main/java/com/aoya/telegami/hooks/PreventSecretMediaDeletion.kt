@@ -31,13 +31,15 @@ object PreventSecretMediaDeletion {
         xposed: XposedInterface,
         classLoader: ClassLoader,
     ) {
-        if (!Config.isFeatureEnabled("PreventSecretMediaDeletion")) return
         // 12.x deletes single-view media through ChatActivity.sendSecretMediaDelete.
         // 13.x no longer has that method, so the viewer onClose hook below is the
         // one that keeps the media alive there.
         runCatching {
             val sendDelete = classLoader.findMethod(CHAT_ACTIVITY_CN, "sendSecretMediaDelete")
             xposed.hook(sendDelete).intercept { chain ->
+                if (!Config.isFeatureEnabled("PreventSecretMediaDeletion")) {
+                    return@intercept chain.proceed(chain.args.toTypedArray())
+                }
                 val args = chain.args.toMutableList()
                 var result: Any? = null
                 var hasResult = false
@@ -57,6 +59,9 @@ object PreventSecretMediaDeletion {
             val closePhoto = classLoader.findMethod(SECRET_MEDIA_VIEWER_CN, "closePhoto", 2)
             xposed.hook(closePhoto).intercept { chain ->
                 try {
+                    if (!Config.isFeatureEnabled("PreventSecretMediaDeletion")) {
+                        return@intercept chain.proceed(chain.args.toTypedArray())
+                    }
                     val viewer = chain.thisObject ?: return@intercept chain.proceed(chain.args.toTypedArray())
                     val fieldName = resolver.getField(SECRET_MEDIA_VIEWER_CN, "onClose")
                     viewer.javaClass.getDeclaredField(fieldName).apply { isAccessible = true }.set(viewer, null)
@@ -78,6 +83,9 @@ object PreventSecretMediaDeletion {
                 var result: Any? = null
                 var hasResult = false
                 try {
+                    if (!Config.isFeatureEnabled("PreventSecretMediaDeletion")) {
+                        return@intercept chain.proceed(args.toTypedArray())
+                    }
                     val dialogId =
                         lambdaClass.getDeclaredField("f\$1").apply { isAccessible = true }.get(chain.thisObject) as? Long
                             ?: return@intercept chain.proceed(args.toTypedArray())
@@ -106,6 +114,7 @@ object PreventSecretMediaDeletion {
             xposed.hook(openMedia).intercept { chain ->
                 val result = chain.proceed(chain.args.toTypedArray())
                 try {
+                    if (!Config.isFeatureEnabled("PreventSecretMediaDeletion")) return@intercept result
                     val viewerClass = classLoader.loadClass(resolver.get(SECRET_MEDIA_VIEWER_CN))
                     val field =
                         viewerClass
@@ -137,6 +146,7 @@ object PreventSecretMediaDeletion {
             xposed.hook(openMedia).intercept { chain ->
                 val result = chain.proceed(chain.args.toTypedArray())
                 try {
+                    if (!Config.isFeatureEnabled("PreventSecretMediaDeletion")) return@intercept result
                     val viewerClass = classLoader.loadClass(resolver.get(SECRET_MEDIA_VIEWER_CN))
                     val field =
                         viewerClass
@@ -165,6 +175,7 @@ object PreventSecretMediaDeletion {
             xposed.hook(openMedia).intercept { chain ->
                 val result = chain.proceed(chain.args.toTypedArray())
                 try {
+                    if (!Config.isFeatureEnabled("PreventSecretMediaDeletion")) return@intercept result
                     val viewer = chain.thisObject?.let(::SecretMediaViewer) ?: return@intercept result
                     val msgObj = chain.args.firstOrNull()?.let(::MessageObject) ?: return@intercept result
                     if (msgObj.isSecretMedia()) addDownloadItem(viewer, msgObj)
@@ -190,6 +201,9 @@ object PreventSecretMediaDeletion {
             val run = lambdaClass.getDeclaredMethod("run").apply { isAccessible = true }
             xposed.hook(run).intercept { chain ->
                 try {
+                    if (!Config.isFeatureEnabled("PreventSecretMediaDeletion")) {
+                        return@intercept chain.proceed(chain.args.toTypedArray())
+                    }
                     val type = fieldValue(chain.thisObject, resolver.getField(EMPTY_MEDIA_LAMBDA_CN, "type")) as? Byte
                     if (type == 1.toByte()) {
                         val dialogId =
@@ -248,17 +262,22 @@ object PreventSecretMediaDeletion {
                         Log.w("Telegami", "Failed to decrypt secret media: $file")
                         return@OnClickListener
                     }
-                    MediaController.saveFile(
-                        decryptedFile.toString(),
-                        viewer.parentActivity,
-                        0,
-                        null,
-                        null,
-                    ) {
+                    runCatching {
+                        MediaController.saveFile(
+                            decryptedFile.toString(),
+                            viewer.parentActivity,
+                            0,
+                            null,
+                            null,
+                        ) {
+                            decryptedFile.delete()
+                            BulletinFactory
+                                .createSaveToGalleryBulletin(viewer.containerView, viewer.isVideo, null)
+                                .show()
+                        }
+                    }.onFailure {
                         decryptedFile.delete()
-                        BulletinFactory
-                            .createSaveToGalleryBulletin(viewer.containerView, viewer.isVideo, null)
-                            .show()
+                        throw it
                     }
                 }.onFailure {
                     Log.e("Telegami", "Failed to save secret media", it)

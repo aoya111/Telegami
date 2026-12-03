@@ -33,6 +33,7 @@ object SecretMedia {
         return if (decryptToFile(encryptedFile, keyFile, outputFile, chunkSize)) {
             outputFile
         } else {
+            outputFile.delete()
             null
         }
     }
@@ -60,6 +61,8 @@ object SecretMedia {
             }
             true
         } catch (e: Exception) {
+            // Never leave a partially decrypted copy of a self-destructing file.
+            outputFile.delete()
             Telegami.logw("Failed to decrypt to file: ${e.message}")
             false
         }
