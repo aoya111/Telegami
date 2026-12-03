@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.RoomDatabase.JournalMode
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
@@ -34,6 +35,10 @@ abstract class AppDatabase : RoomDatabase() {
                             AppDatabase::class.java,
                             "telegami",
                         ).addMigrations(MIGRATION_1_2)
+                        // The module loads into every Telegram process, so more
+                        // than one may open this file.
+                        .setJournalMode(JournalMode.WRITE_AHEAD_LOGGING)
+                        .enableMultiInstanceInvalidation()
                         .build()
                 dbInstance = instance
                 instance
