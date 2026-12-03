@@ -5,6 +5,8 @@ import com.aoya.telegami.util.logw
 
 object ResolverManager {
     private lateinit var resolver: Resolver
+    private var expectedVersion: String? = null
+    private var expectedVersionCode: Long? = null
 
     private val packageToVariant =
         mapOf(
@@ -18,11 +20,16 @@ object ResolverManager {
         packageName: String,
         modulePath: String,
     ) {
+        expectedVersion = null
+        expectedVersionCode = null
         resolver =
             try {
                 val variantName = packageToVariant[packageName]
                 if (variantName != null) {
-                    JsonResolver.fromModuleAssets(modulePath, variantName)
+                    val loaded = JsonResolver.fromModuleAssets(modulePath, variantName)
+                    expectedVersion = loaded.targetVersion
+                    expectedVersionCode = loaded.targetVersionCode
+                    loaded
                 } else {
                     logw("Unknown package $packageName")
                     Default
@@ -32,6 +39,17 @@ object ResolverManager {
                 Default
             }
     }
+
+    fun matchesBuild(
+        versionName: String?,
+        versionCode: Long,
+    ): Boolean = BuildMatch.matches(expectedVersion, expectedVersionCode, versionName, versionCode)
+
+    fun expectedBuild(): String =
+        buildString {
+            append(expectedVersion ?: "any version")
+            expectedVersionCode?.let { append(" (").append(it).append(")") }
+        }
 
     fun get(className: String): String = resolver.get(className)
 

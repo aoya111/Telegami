@@ -1033,5 +1033,6 @@
   "package_name": "it.octogram.android",
   "updated": "2026-11-27",
   "variant": "octogram",
-  "version": "3.5.1"
+  "version": "3.5.1",
+  "version_code": 38015
 }

@@ -28,6 +28,16 @@ app/src/main/assets/obfuscation_mappings/
   octogram.json
 ```
 
+Each file records the build it was generated from:
+
+```json
+"version": "13.2.2",
+"version_code": 73031
+```
+
+The module refuses to attach hooks when the installed package, `versionName`
+or `versionCode` do not match, instead of resolving stale names.
+
 File name convention:
 
 - One file per variant

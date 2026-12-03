@@ -345,6 +345,7 @@ def merge_mapping(
         "variant": existing.get("variant", "nekogram"),
         "package_name": existing.get("package_name", ""),
         "version": existing.get("version"),
+        "version_code": existing.get("version_code"),
         "updated": existing.get("updated"),
         "mappings": {},
     }
@@ -450,6 +451,7 @@ def main() -> int:
     parser.add_argument("--overrides", type=Path, help="JSON overrides: class -> methods/fields")
     parser.add_argument("--report", type=Path, help="write unresolved/ambiguous entries as JSON")
     parser.add_argument("--version", help="override version field")
+    parser.add_argument("--version-code", type=int, help="override version_code field")
     parser.add_argument("--updated", help="override updated field")
     args = parser.parse_args()
 
@@ -467,6 +469,8 @@ def main() -> int:
     merged, warnings = merge_mapping(existing, mapping, refs, desired, overrides, report)
     if args.version:
         merged["version"] = args.version
+    if args.version_code:
+        merged["version_code"] = args.version_code
     if args.updated:
         merged["updated"] = args.updated
 

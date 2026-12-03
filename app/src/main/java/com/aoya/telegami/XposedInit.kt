@@ -1,8 +1,10 @@
 package com.aoya.telegami
 
 import android.app.Application
+import android.os.Build
 import android.content.Context
 import com.aoya.telegami.core.Constants
+import com.aoya.telegami.core.obfuscate.ResolverManager
 import com.aoya.telegami.hooks.AllowSaveVideos
 import com.aoya.telegami.hooks.AllowScreenshots
 import com.aoya.telegami.hooks.ApplyTheme
@@ -45,6 +47,7 @@ class XposedInit : XposedModule() {
                     application,
                     getRemotePreferences("features"),
                 )
+                if (!isSupportedBuild(application, param.packageName)) return@intercept result
                 installHooks(param.defaultClassLoader)
             } catch (t: Throwable) {
                 Logger.e("Module init failed", t)
@@ -62,6 +65,31 @@ class XposedInit : XposedModule() {
         runCatching {
             File("/proc/self/cmdline").readText().trim('\u0000') == packageName
         }.getOrDefault(true)
+
+    /**
+     * A mapping is generated for one build. Refuse to attach hooks to a
+     * different version instead of silently resolving stale names.
+     */
+    @Suppress("DEPRECATION")
+    private fun isSupportedBuild(
+        application: Application,
+        packageName: String,
+    ): Boolean {
+        val info =
+            runCatching { application.packageManager.getPackageInfo(packageName, 0) }.getOrNull()
+                ?: return true
+        val code =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                info.longVersionCode
+            } else {
+                info.versionCode.toLong()
+            }
+        if (ResolverManager.matchesBuild(info.versionName, code)) return true
+        Logger.w(
+            "Skipping hooks: ${info.versionName} ($code) does not match mapping ${ResolverManager.expectedBuild()}",
+        )
+        return false
+    }
 
     private fun installHooks(classLoader: ClassLoader) {
         fun install(

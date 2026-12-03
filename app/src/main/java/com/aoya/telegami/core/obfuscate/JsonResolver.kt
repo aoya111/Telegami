@@ -1,9 +1,7 @@
 package com.aoya.telegami.core.obfuscate
 
-import com.aoya.telegami.Telegami
 import com.aoya.telegami.core.ModuleAssets
 import com.aoya.telegami.util.logd
-import com.aoya.telegami.util.logw
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -29,6 +27,8 @@ data class ObfuscationMappings(
     @SerialName("package_name")
     val packageName: String,
     val version: String? = null,
+    @SerialName("version_code")
+    val versionCode: Long? = null,
     val updated: String? = null,
     val mappings: Map<String, ClassMapping> = emptyMap(),
 )
@@ -36,6 +36,9 @@ data class ObfuscationMappings(
 class JsonResolver(
     private val mappings: ObfuscationMappings,
 ) : Resolver {
+    val targetVersion: String? get() = mappings.version
+    val targetVersionCode: Long? get() = mappings.versionCode
+
     override fun get(className: String): String = mappings.mappings[className]?.obfuscated ?: className
 
     override fun getMethod(
@@ -73,29 +76,9 @@ class JsonResolver(
                     .use { it.readText() }
 
             val mappings = json.decodeFromString<ObfuscationMappings>(jsonString)
-            warnIfVersionMismatch(mappings)
             logd("Loaded $variantName (${mappings.mappings.size} classes)")
             return JsonResolver(mappings)
         }
 
-        /**
-         * A mapping built for another client version still resolves names, but
-         * they may now point at unrelated members. Say so instead of hooking
-         * blindly.
-         */
-        private fun warnIfVersionMismatch(mappings: ObfuscationMappings) {
-            val expected = mappings.version ?: return
-            val actual =
-                runCatching {
-                    @Suppress("DEPRECATION")
-                    Telegami.context.packageManager.getPackageInfo(Telegami.packageName, 0).versionName
-                }.getOrNull()
-            if (actual != null && actual != expected) {
-                logw(
-                    "Obfuscation mapping (${mappings.variant}) targets $expected but the host is $actual; " +
-                        "hooks may resolve the wrong members",
-                )
-            }
-        }
     }
 }
