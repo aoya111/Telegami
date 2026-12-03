@@ -64,7 +64,9 @@ object UserConfig {
             return localConfig
         } catch (e: Exception) {
             loge("Error reading config", e)
-            return UserPref().apply { this.user = user }
+            // Keep the last good config: returning defaults here means the
+            // next setter writes them back and erases the stored theme.
+            return localConfig
         }
     }
 
