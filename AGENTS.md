@@ -27,10 +27,20 @@ Essential information for agents working on the Telegami Xposed module project.
 build produces `app-release-unsigned.apk`, so debug builds and tests work on a
 fresh clone.
 
+## Versioning
+
+- Bump `version.properties` with every code change: patch for fixes, minor for
+  user-visible features, major for breaking changes. Skip the bump for
+  docs-only changes.
+- Never create or push a tag unless explicitly asked. A tag (`vX.Y.Z`) **is** a
+  release: it triggers the Build & Release workflow.
+- Skipping releases is fine; version numbers may skip. A bump does not imply a
+  release.
+
 ## Releasing
 
-`bumpVersion` writes `version.properties` after the build starts, so run it as
-its own step, then build:
+Only when asked to release. `bumpVersion` writes `version.properties` after the
+build starts, so run it as its own step, then build:
 
 ```bash
 ./gradlew bumpVersion -Ptype=patch   # or minor/major
