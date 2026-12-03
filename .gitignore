@@ -219,3 +219,6 @@ devenv.local.nix
 # Python
 __pycache__/
 *.pyc
+
+# Local backup copies of generated mappings
+backups/

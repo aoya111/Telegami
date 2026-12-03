@@ -60,7 +60,7 @@ Tags are plain `vX.Y.Z`. `versionCode` is not part of the tag.
 ./gradlew test
 
 # Run a specific test class
-./gradlew test --tests "com.aoya.telegami.ExampleTest"
+./gradlew test --tests "com.aoya.telegami.hooks.AllowedDeleteQueueTest"
 
 # Run tests with detailed output
 ./gradlew test --info

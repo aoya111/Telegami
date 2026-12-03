@@ -22,10 +22,10 @@ JSON files are loaded from the Xposed module APK assets:
 
 ```text
 app/src/main/assets/obfuscation_mappings/
+  telegram.json
   nekogram.json
-  telegram_x.json
-  nagram.json
-  ...
+  cherrygram.json
+  octogram.json
 ```
 
 File name convention:
@@ -38,9 +38,10 @@ The variant name is mapped from package name in `ResolverManager`:
 
 ```kotlin
 private val packageToVariant = mapOf(
+    "org.telegram.messenger" to "telegram",
     "tw.nekomimi.nekogram" to "nekogram",
-    "org.telegram.messenger.web" to "telegram_x",
-    "com.nagram.messenger" to "nagram",
+    "uz.unnarsx.cherrygram" to "cherrygram",
+    "it.octogram.android" to "octogram",
 )
 ```
 
