@@ -49,10 +49,13 @@ val versionProps =
         rootProject.file("version.properties").inputStream().use { load(it) }
     }
 
+val keystoreFile = rootProject.file("keystore.properties")
 val keystoreProps =
     Properties().apply {
-        rootProject.file("keystore.properties").inputStream().use { load(it) }
+        if (keystoreFile.exists()) keystoreFile.inputStream().use { load(it) }
     }
+
+val hasReleaseKeystore = keystoreProps.getProperty("storeFile") != null
 
 android {
     namespace = "com.aoya.telegami"
@@ -69,11 +72,13 @@ android {
     }
 
     signingConfigs {
-        create("release") {
-            storeFile = file(keystoreProps.getProperty("storeFile") as String)
-            storePassword = keystoreProps.getProperty("storePassword") as String
-            keyAlias = keystoreProps.getProperty("keyAlias") as String
-            keyPassword = keystoreProps.getProperty("keyPassword") as String
+        if (hasReleaseKeystore) {
+            create("release") {
+                storeFile = file(keystoreProps.getProperty("storeFile") as String)
+                storePassword = keystoreProps.getProperty("storePassword") as String
+                keyAlias = keystoreProps.getProperty("keyAlias") as String
+                keyPassword = keystoreProps.getProperty("keyPassword") as String
+            }
         }
     }
 
@@ -99,7 +104,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = signingConfigs.findByName("release")
         }
     }
 
