@@ -19,6 +19,7 @@ class SQLiteCursor(
     fun longValue(colIdx: Int): Long = instance.asResolver().firstMethod { this.name = longValueMethod; parameters(*arrayOf(colIdx?.javaClass ?: Any::class.java)) }.invoke(colIdx)!! as Long
 
     override fun close() {
-        instance.asResolver().firstMethod { this.name = resolver.getMethod(objPath, "dispose"); parameters() }.invoke()!!
+        // dispose() is void: invoke() returns null, so no !! here.
+        instance.asResolver().firstMethod { this.name = resolver.getMethod(objPath, "dispose"); parameters() }.invoke()
     }
 }
