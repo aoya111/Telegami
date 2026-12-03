@@ -23,7 +23,9 @@ object ModifyDeletedMessagesMenu {
                     val arrayList2 = args[2] as? ArrayList<String> ?: return@intercept chain.proceed(args.toTypedArray())
                     val arrayList3 = args[3] as? ArrayList<Int> ?: return@intercept chain.proceed(args.toTypedArray())
 
-                    if (Globals.isDeletedMessage(msgObj.getDialogId(), msgObj.getId())) {
+                    if (Config.isFeatureEnabled("ShowDeletedMessages") &&
+                        Globals.isDeletedMessage(msgObj.getDialogId(), msgObj.getId())
+                    ) {
                         arrayList2.add(LocaleController.getString(Telegami.getResource("Copy", "string"), "Copy"))
                         arrayList2.add(LocaleController.getString(Telegami.getResource("Delete", "string"), "Delete"))
                         arrayList3.add(3)

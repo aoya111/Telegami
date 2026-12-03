@@ -9,10 +9,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicLong
 
 object Globals {
-    private val allowMsgDelete = AtomicBoolean(false)
+    private val allowedDeletes = AllowedDeleteQueue()
+    private val lastAllowedAt = AtomicLong(0)
     val coroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private val deletedMessagesCache = ConcurrentHashMap<Pair<Long, Int>, DeletedMessage>()
@@ -59,11 +60,18 @@ object Globals {
         }
     }
 
-    fun allowNextDeletion() {
-        allowMsgDelete.set(true)
+    fun allowNextDeletion(
+        ids: Collection<Int>,
+        dialogId: Long?,
+    ) {
+        // Also drives MESSAGES_DELETED suppression, so set it even when the
+        // id list could not be read (empty entry acts as a wildcard).
+        lastAllowedAt.set(System.currentTimeMillis())
+        allowedDeletes.offer(ids, dialogId)
     }
 
-    fun isDeletionAllowed(): Boolean = allowMsgDelete.get()
+    fun wasDeletionAllowedRecently(windowMillis: Long = 2_000): Boolean =
+        System.currentTimeMillis() - lastAllowedAt.get() <= windowMillis
 
     fun handleDeletedMessages(
         dialogId: Long,
@@ -71,7 +79,7 @@ object Globals {
     ): Boolean {
         if (msgIds.isEmpty()) return false
 
-        if (allowMsgDelete.compareAndSet(true, false)) {
+        if (allowedDeletes.take(msgIds, dialogId)) {
             logd("Allowing deletion of ${msgIds.size} messages in dialog $dialogId")
             coroutineScope.launch {
                 try {

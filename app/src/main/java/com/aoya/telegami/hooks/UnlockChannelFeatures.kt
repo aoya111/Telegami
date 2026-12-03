@@ -13,12 +13,15 @@ object UnlockChannelFeatures {
         xposed: XposedInterface,
         classLoader: ClassLoader,
     ) {
-        if (!Config.isFeatureEnabled("UnlockChannelFeatures")) return
-
         listOf("isChatNoForwards", "isChatNoForwardsById").forEach { name ->
             runCatching {
                 val method = classLoader.findMethod(MESSAGES_CONTROLLER_CN, name, 1)
-                xposed.hook(method).intercept { false }
+                xposed.hook(method).intercept { chain ->
+                    if (!Config.isFeatureEnabled("UnlockChannelFeatures")) {
+                        return@intercept chain.proceed(chain.args.toTypedArray())
+                    }
+                    false
+                }
             }.onFailure {
                 Log.w("Telegami", "UnlockChannelFeatures $name unavailable: ${it.message}")
             }
@@ -31,7 +34,7 @@ object UnlockChannelFeatures {
             xposed.hook(getChat).intercept { chain ->
                 val result = chain.proceed(chain.args.toTypedArray())
                 try {
-                    if (result != null) {
+                    if (Config.isFeatureEnabled("UnlockChannelFeatures") && result != null) {
                         TLRPC.Chat(result).noforwards = false
                     }
                 } catch (throwable: Throwable) {

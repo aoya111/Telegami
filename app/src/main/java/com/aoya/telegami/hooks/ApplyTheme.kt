@@ -16,7 +16,6 @@ object ApplyTheme {
     const val USER_CONFIG_CN = "org.telegram.messenger.UserConfig"
     fun install(xposed: XposedInterface, classLoader: ClassLoader) {
         if (Telegami.packageName in listOf("uz.unnarsx.cherrygram", "xyz.nextalone.nagram")) return
-        if (!Config.isFeatureEnabled("UnlockChannelFeatures")) return
         val applyMethod =
             runCatching { classLoader.findMethod(PEER_COLOR_ACTIVITY_CN, "apply") }.getOrNull()
         if (applyMethod == null) {
@@ -27,6 +26,7 @@ object ApplyTheme {
             val args = chain.args.toMutableList()
             val result = chain.proceed(args.toTypedArray())
             try {
+                    if (!Config.isFeatureEnabled("UnlockChannelFeatures")) return@intercept result
                     val o = chain.thisObject?.let { PeerColorActivity(it) } ?: return@intercept result
 
                     o.profilePage.selectedColor
@@ -56,6 +56,7 @@ object ApplyTheme {
             val args = chain.args.toMutableList()
             val result = chain.proceed(args.toTypedArray())
             try {
+                    if (!Config.isFeatureEnabled("UnlockChannelFeatures")) return@intercept result
                     val user = result?.let { TLRPC.User(it) } ?: return@intercept result
 
                     var profileColor = user.profileColor

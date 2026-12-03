@@ -72,7 +72,8 @@ object Privacy {
                         } else {
                             tlMessagesReadHistoryClass.isInstance(o) ||
                                 tlMessagesReadDiscussionClass.isInstance(o) ||
-                                tlMessagesReadMessageContentsClass.isInstance(o)
+                                tlMessagesReadMessageContentsClass.isInstance(o) ||
+                                tlMessagesReadEncHistoryClass.isInstance(o)
                         }
 
                     if ((privateRead && Config.isFeatureEnabled("HideSeenPrivateChat")) ||
@@ -123,37 +124,39 @@ object Privacy {
             result
         }
 
-        if (Config.isFeatureEnabled("HideSeenPrivateChat") || Config.isFeatureEnabled("HideSeenChannel")) {
-            runCatching {
-                val markDialogAsRead = classLoader.findMethod(MESSAGES_CONTROLLER_CN, "markDialogAsRead", 9)
-                val markReactionsAsRead = classLoader.findMethod(MESSAGES_CONTROLLER_CN, "markReactionsAsRead", 2)
-                xposed.hook(markDialogAsRead).intercept { chain ->
-                    val result = chain.proceed(chain.args.toTypedArray())
-                    try {
-                        val args = chain.args
-                        val dialogId = args.getOrNull(0) as? Long ?: 0L
-                        // Args: dialogId, maxId, count, pts, wasRead, topicId, ...
-                        val topicId = args.getOrNull(5) as? Long ?: 0L
-                        val controller = chain.thisObject
-                        if (controller != null && dialogId != 0L) {
-                            markReactionsRead(markReactionsAsRead, controller, dialogId, topicId)
-                        }
-                    } catch (throwable: Throwable) {
-                        Log.e("Telegami", "Hook callback failed after ${markDialogAsRead.name}", throwable)
+        runCatching {
+            val markDialogAsRead = classLoader.findMethod(MESSAGES_CONTROLLER_CN, "markDialogAsRead", 9)
+            val markReactionsAsRead = classLoader.findMethod(MESSAGES_CONTROLLER_CN, "markReactionsAsRead", 2)
+            xposed.hook(markDialogAsRead).intercept { chain ->
+                val result = chain.proceed(chain.args.toTypedArray())
+                try {
+                    if (!Config.isFeatureEnabled("HideSeenPrivateChat") && !Config.isFeatureEnabled("HideSeenChannel")) {
+                        return@intercept result
                     }
-                    result
+                    val args = chain.args
+                    val dialogId = args.getOrNull(0) as? Long ?: 0L
+                    // Args: dialogId, maxId, count, pts, wasRead, topicId, ...
+                    val topicId = args.getOrNull(5) as? Long ?: 0L
+                    val controller = chain.thisObject
+                    if (controller != null && dialogId != 0L) {
+                        markReactionsRead(markReactionsAsRead, controller, dialogId, topicId)
+                    }
+                } catch (throwable: Throwable) {
+                    Log.e("Telegami", "Hook callback failed after ${markDialogAsRead.name}", throwable)
                 }
-            }.onFailure {
-                logd("[PrivacyHook] markDialogAsRead hook unavailable: ${it.message}")
+                result
             }
+        }.onFailure {
+            logd("[PrivacyHook] markDialogAsRead hook unavailable: ${it.message}")
         }
 
-        if (Config.isFeatureEnabled("HideOnlineStatus")) {
+        run {
             val updateProfileData = classLoader.findMethod(PROFILE_ACTIVITY_CN, "updateProfileData")
             xposed.hook(updateProfileData).intercept { chain ->
                 val args = chain.args.toMutableList()
                 val result = chain.proceed(args.toTypedArray())
                 try {
+                    if (!Config.isFeatureEnabled("HideOnlineStatus")) return@intercept result
                     val o = ProfileActivity(chain.thisObject!!)
                     if (isSelfProfile(o)) {
                         o.setStatusText(i18n.get("ProfileStatusOffline"))
@@ -172,6 +175,7 @@ object Privacy {
                 xposed.hook(updateOnlineText).intercept { chain ->
                     val result = chain.proceed(chain.args.toTypedArray())
                     try {
+                        if (!Config.isFeatureEnabled("HideOnlineStatus")) return@intercept result
                         val o = ProfileActivity(chain.thisObject!!)
                         if (isSelfProfile(o)) {
                             o.setStatusText(i18n.get("ProfileStatusOffline"))

@@ -18,15 +18,12 @@ object MarkMessages {
     const val CHAT_ACTIVITY_CN = "org.telegram.ui.ChatActivity"
     const val CHAT_MESSAGE_CELL_CN = "org.telegram.ui.Cells.ChatMessageCell"
 
-    val isMarkDeletedEnabled: Boolean by lazy {
-        Config.isFeatureEnabled("MarkMessagesDeleted")
-    }
-    val isMarkEditedEnabled: Boolean by lazy {
-        Config.isFeatureEnabled("MarkMessagesEdited")
-    }
-    val isAnyMarkEnabled: Boolean by lazy {
-        isMarkDeletedEnabled || isMarkEditedEnabled
-    }
+    val isMarkDeletedEnabled: Boolean
+        get() = Config.isFeatureEnabled("MarkMessagesDeleted")
+    val isMarkEditedEnabled: Boolean
+        get() = Config.isFeatureEnabled("MarkMessagesEdited")
+    val isAnyMarkEnabled: Boolean
+        get() = isMarkDeletedEnabled || isMarkEditedEnabled
 
     val deleteDrawableWidth: Int by lazy {
         Telegami.getDrawableResource("msg_delete")?.let {
@@ -49,18 +46,20 @@ object MarkMessages {
             val result = chain.proceed(args.toTypedArray())
             try {
                 val o = ChatActivity(chain.thisObject!!)
-                Globals.loadDeletedMessagesForDialog(o.dialogId)
+                if (Config.isFeatureEnabled("ShowDeletedMessages")) {
+                    Globals.loadDeletedMessagesForDialog(o.dialogId)
+                }
             } catch (throwable: Throwable) {
                 Log.e("Telegami", "Hook callback failed after ${createView.name}", throwable)
             }
             result
         }
-        if (!isAnyMarkEnabled) return
         val measureTime = classLoader.findMethod(CHAT_MESSAGE_CELL_CN, "measureTime")
         xposed.hook(measureTime).intercept { chain ->
             val args = chain.args.toMutableList()
             val result = chain.proceed(args.toTypedArray())
             try {
+                if (!isAnyMarkEnabled) return@intercept result
                 val msgCell = ChatMessageCell(chain.thisObject!!)
                 val msgObj = MessageObject(args[0]!!)
                 val dialogId = msgObj.getDialogId()

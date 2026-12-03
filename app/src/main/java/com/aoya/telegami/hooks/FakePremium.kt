@@ -13,11 +13,14 @@ object FakePremium {
         xposed: XposedInterface,
         classLoader: ClassLoader,
     ) {
-        if (!Config.isFeatureEnabled("FakePremium")) return
-
         runCatching {
             val isPremium = classLoader.findMethod(USER_CONFIG_CN, "isPremium", 0)
-            xposed.hook(isPremium).intercept { true }
+            xposed.hook(isPremium).intercept { chain ->
+                if (!Config.isFeatureEnabled("FakePremium")) {
+                    return@intercept chain.proceed(chain.args.toTypedArray())
+                }
+                true
+            }
         }.onFailure {
             Log.w("Telegami", "FakePremium isPremium unavailable: ${it.message}")
         }
@@ -29,7 +32,7 @@ object FakePremium {
             xposed.hook(getCurrentUser).intercept { chain ->
                 val result = chain.proceed(chain.args.toTypedArray())
                 try {
-                    if (result != null) {
+                    if (Config.isFeatureEnabled("FakePremium") && result != null) {
                         TLRPC.User(result).premium = true
                     }
                 } catch (throwable: Throwable) {

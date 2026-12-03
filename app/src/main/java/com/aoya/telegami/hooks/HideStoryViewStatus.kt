@@ -17,8 +17,6 @@ object HideStoryViewStatus {
         xposed: XposedInterface,
         classLoader: ClassLoader,
     ) {
-        if (!Config.isFeatureEnabled("HideStoryViewStatus")) return
-
         // 12.x wraps these in the stories.*Request classes. 13.x sends the
         // TL_stories requests directly, so accept both shapes.
         val readStoriesClass = runCatching { classLoader.loadClass(resolver.get(READ_STORIES_CN)) }.getOrNull()
@@ -36,6 +34,9 @@ object HideStoryViewStatus {
         xposed.hook(sendRequestInternal).intercept { chain ->
             val args = chain.args.toMutableList()
             try {
+                if (!Config.isFeatureEnabled("HideStoryViewStatus")) {
+                    return@intercept chain.proceed(args.toTypedArray())
+                }
                 val request = args[0]
                 if (request != null) {
                     val type = typeOf(request)

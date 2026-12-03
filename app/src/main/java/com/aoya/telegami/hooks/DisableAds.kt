@@ -14,7 +14,6 @@ object DisableAds {
         xposed: XposedInterface,
         classLoader: ClassLoader,
     ) {
-        if (!Config.isFeatureEnabled("DisableAds")) return
         installSponsoredHook(xposed, "addSponsoredMessages") {
             classLoader.findMethod(CHAT_ACTIVITY_CN, "addSponsoredMessages")
         }
@@ -30,7 +29,13 @@ object DisableAds {
         resolve: () -> java.lang.reflect.Method,
     ) {
         try {
-            xposed.hook(resolve()).intercept { null }
+            val method = resolve()
+            xposed.hook(method).intercept { chain ->
+                if (!Config.isFeatureEnabled("DisableAds")) {
+                    return@intercept chain.proceed(chain.args.toTypedArray())
+                }
+                null
+            }
         } catch (throwable: Throwable) {
             Log.w("Telegami", "Unable to install $name", throwable)
         }
@@ -62,6 +67,9 @@ object DisableAds {
             }
 
             xposed.hook(promoCheck).intercept { chain ->
+                if (!Config.isFeatureEnabled("DisableAds")) {
+                    return@intercept chain.proceed(chain.args.toTypedArray())
+                }
                 runCatching { removePromoDialog.invoke(chain.thisObject) }
                     .onFailure { Log.e("Telegami", "Failed to remove proxy promo dialog", it) }
                 clearPromoPrefs()
