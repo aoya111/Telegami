@@ -247,12 +247,53 @@ object PreventSecretMediaDeletion {
         val message = LocaleController.getString(Telegami.getResource("SaveToGallery", "string"), "Save to gallery?")
         val save = LocaleController.getString(Telegami.getResource("Save", "string"), "Save")
         val cancel = LocaleController.getString(Telegami.getResource("Cancel", "string"), "Cancel")
-        AlertDialog
-            .Builder(activity)
-            .setMessage(message)
-            .setPositiveButton(save) { _, _ -> saveSecretMedia(viewer, file) }
-            .setNegativeButton(cancel, null)
-            .show()
+        val themed =
+            runCatching {
+                showTelegramDialog(activity, message, save, cancel) { saveSecretMedia(viewer, file) }
+            }.isSuccess
+        if (!themed) {
+            AlertDialog
+                .Builder(activity)
+                .setMessage(message)
+                .setPositiveButton(save) { _, _ -> saveSecretMedia(viewer, file) }
+                .setNegativeButton(cancel, null)
+                .show()
+        }
+    }
+
+    private fun showTelegramDialog(
+        activity: android.app.Activity,
+        message: String,
+        save: String,
+        cancel: String,
+        onSave: () -> Unit,
+    ) {
+        val objPath = "org.telegram.ui.ActionBar.AlertDialog\$Builder"
+        val builderClass = Telegami.loadClass(resolver.get(objPath))
+        val builder = builderClass.getConstructor(android.content.Context::class.java).newInstance(activity)
+        builderClass
+            .getMethod(resolver.getMethod(objPath, "setMessage"), CharSequence::class.java)
+            .invoke(builder, message)
+
+        val setPositive =
+            builderClass.declaredMethods.first {
+                it.name == resolver.getMethod(objPath, "setPositiveButton") && it.parameterCount == 2
+            }
+        val listenerClass = setPositive.parameterTypes[1]
+        val listener =
+            java.lang.reflect.Proxy.newProxyInstance(listenerClass.classLoader, arrayOf(listenerClass)) { _, method, _ ->
+                // Only the button callback should save; ignore equals/hashCode.
+                if (method.parameterCount == 2) onSave()
+                null
+            }
+        setPositive.invoke(builder, save, listener)
+
+        builderClass
+            .declaredMethods
+            .first { it.name == resolver.getMethod(objPath, "setNegativeButton") && it.parameterCount == 2 }
+            .invoke(builder, cancel, null)
+
+        builderClass.getMethod(resolver.getMethod(objPath, "show")).invoke(builder)
     }
 
     private fun saveSecretMedia(

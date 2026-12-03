@@ -780,7 +780,24 @@
     "org.telegram.ui.ActionBar.AlertDialog$Builder": {
       "fields": {},
       "hint": null,
-      "methods": {},
+      "methods": {
+        "setMessage": {
+          "hint": "AlertDialog.Builder",
+          "obfuscated": "k"
+        },
+        "setNegativeButton": {
+          "hint": "AlertDialog.Builder (CharSequence, OnButtonClickListener)",
+          "obfuscated": "l"
+        },
+        "setPositiveButton": {
+          "hint": "AlertDialog.Builder (CharSequence, OnButtonClickListener)",
+          "obfuscated": "q"
+        },
+        "show": {
+          "hint": "AlertDialog.Builder",
+          "obfuscated": "z"
+        }
+      },
       "obfuscated": "org.telegram.ui.ActionBar.AlertDialog$Builder"
     },
     "org.telegram.ui.ActionBar.AlertDialog$OnButtonClickListener": {

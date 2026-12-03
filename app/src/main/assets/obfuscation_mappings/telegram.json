@@ -597,6 +597,28 @@
         }
       },
       "obfuscated": "wg.v2"
+    },
+    "org.telegram.ui.ActionBar.AlertDialog$Builder": {
+      "obfuscated": "org.telegram.ui.ActionBar.AlertDialog$Builder",
+      "fields": {},
+      "methods": {
+        "setMessage": {
+          "hint": "AlertDialog.Builder",
+          "obfuscated": "g"
+        },
+        "setNegativeButton": {
+          "hint": "AlertDialog.Builder (CharSequence, OnButtonClickListener)",
+          "obfuscated": "h"
+        },
+        "setPositiveButton": {
+          "hint": "AlertDialog.Builder (CharSequence, OnButtonClickListener)",
+          "obfuscated": "k"
+        },
+        "show": {
+          "hint": "AlertDialog.Builder",
+          "obfuscated": "p"
+        }
+      }
     }
   }
 }

@@ -182,6 +182,10 @@ of `PreventSecretMediaDeletion`.
 | `MessagesController.deleteMessages` | `b0` | 12-param delete entry point |
 | `MessagesController.markDialogAsRead` | `j3` | `void (long dialogId, int maxId, int count, int pts, boolean wasRead, long topicId, int beforeCount, boolean readNow, int type)`; creates the read tasks |
 | `MessagesController.markReactionsAsRead` | `t3` | `void (long dialogId, long topicId)`; clears `unread_reactions_count` and sends `TL_messages_readReactions` |
+| `AlertDialog$Builder.setMessage` | `g` | `(CharSequence)`, message text (title is `l`) |
+| `AlertDialog$Builder.setPositiveButton` | `k` | `(CharSequence, OnButtonClickListener)`, tag -1 |
+| `AlertDialog$Builder.setNegativeButton` | `h` | `(CharSequence, OnButtonClickListener)`, tag -2 |
+| `AlertDialog$Builder.show` | `p` | shows the dialog and returns it |
 | `UserConfig.getInstance` | `i` | `public static d20 i(int)` |
 | `UserConfig.getClientUserId` | `e` | `() -> long` |
 | `UserConfig.getCurrentUser` | `f` | `() -> TLRPC.User` |
