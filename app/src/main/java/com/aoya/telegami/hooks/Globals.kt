@@ -8,38 +8,50 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
 
 object Globals {
     private const val RETENTION_DAYS = 90L
     private const val DAY_MILLIS = 24 * 60 * 60 * 1000L
+    private const val MAX_CACHED_MESSAGES = 20_000
 
     private val allowedDeletes = AllowedDeleteQueue()
     private val lastAllowedAt = AtomicLong(0)
     private val pruned = AtomicBoolean(false)
     val coroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-    private val deletedMessagesCache = ConcurrentHashMap<Pair<Long, Int>, DeletedMessage>()
+    // Access-order LRU: entries loaded for a chat are dropped once the cache is
+    // big, instead of growing for the whole process lifetime.
+    private val deletedMessagesCache =
+        object : LinkedHashMap<Pair<Long, Int>, DeletedMessage>(256, 0.75f, true) {
+            override fun removeEldestEntry(
+                eldest: MutableMap.MutableEntry<Pair<Long, Int>, DeletedMessage>?,
+            ): Boolean = size > MAX_CACHED_MESSAGES
+        }
+
+    private inline fun <T> withCache(block: (MutableMap<Pair<Long, Int>, DeletedMessage>) -> T): T =
+        synchronized(deletedMessagesCache) { block(deletedMessagesCache) }
 
     fun isDeletedMessage(
         dialogId: Long,
         msgId: Int,
-    ): Boolean = deletedMessagesCache.containsKey(dialogId to msgId)
+    ): Boolean = withCache { it.containsKey(dialogId to msgId) }
 
     fun getDeletedMessage(
         dialogId: Long,
         msgId: Int,
-    ): DeletedMessage? = deletedMessagesCache[dialogId to msgId]
+    ): DeletedMessage? = withCache { it[dialogId to msgId] }
 
     fun loadDeletedMessagesForDialog(dialogId: Long) {
         if (pruned.compareAndSet(false, true)) pruneOldDeletedMessages()
         coroutineScope.launch {
             try {
                 val deleted = Telegami.db.deletedMessageDao().getAllForDialog(dialogId)
-                deleted.forEach { msg ->
-                    deletedMessagesCache[dialogId to msg.id] = msg
+                withCache { cache ->
+                    deleted.forEach { msg ->
+                        cache[dialogId to msg.id] = msg
+                    }
                 }
             } catch (e: Exception) {
                 logw("Failed to load deleted messages for dialog $dialogId: ${e.message}")
@@ -65,18 +77,22 @@ object Globals {
         dialogId: Long,
         msgIds: List<Int>,
     ) {
-        msgIds.forEach { msgId ->
-            deletedMessagesCache.remove(dialogId to msgId)
+        withCache { cache ->
+            msgIds.forEach { msgId ->
+                cache.remove(dialogId to msgId)
+            }
         }
     }
 
     fun addDeletedMessageToCache(msg: DeletedMessage) {
-        deletedMessagesCache[msg.dialogId to msg.id] = msg
+        withCache { it[msg.dialogId to msg.id] = msg }
     }
 
     fun addDeletedMessagesToCache(messages: List<DeletedMessage>) {
-        messages.forEach { msg ->
-            deletedMessagesCache[msg.dialogId to msg.id] = msg
+        withCache { cache ->
+            messages.forEach { msg ->
+                cache[msg.dialogId to msg.id] = msg
+            }
         }
     }
 
