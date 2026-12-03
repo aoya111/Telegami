@@ -17,6 +17,10 @@ on:
           - "true"
           - "false"
 
+permissions:
+  contents: write
+  issues: write
+
 jobs:
   check-versions:
     runs-on: ubuntu-latest
