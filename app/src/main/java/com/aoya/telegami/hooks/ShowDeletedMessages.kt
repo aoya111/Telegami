@@ -14,6 +14,9 @@ object ShowDeletedMessages {
     const val MESSAGES_STORAGE_CN = "org.telegram.messenger.MessagesStorage"
     const val NOTIFICATION_CENTER_CN = "org.telegram.messenger.NotificationCenter"
     const val NOTIFICATIONS_CONTROLLER_CN = "org.telegram.messenger.NotificationsController"
+
+    // One IN (...) per chunk keeps the statement below SQLite's length limit.
+    private const val MAX_IDS_PER_QUERY = 500
     fun install(xposed: XposedInterface, classLoader: ClassLoader) {
         val deleteMessages = classLoader.findMethod(MESSAGES_CONTROLLER_CN, "deleteMessages", 12)
         xposed.hook(deleteMessages).intercept { chain ->
@@ -53,20 +56,21 @@ object ShowDeletedMessages {
 
                     val db = MessagesStorage(chain.thisObject!!).database
 
-                    val idStr = TextUtils.join(",", mIds)
-                    val cursor =
-                        if (dialogId != 0L) {
-                            db.queryFinalized("SELECT uid, mid FROM messages_v2 WHERE mid IN ($idStr) AND uid = $dialogId")
-                        } else {
-                            db.queryFinalized("SELECT uid, mid FROM messages_v2 WHERE mid IN ($idStr) AND is_channel = 0")
-                    } ?: return@intercept null
-
                     val map = mutableMapOf<Long, MutableList<Int>>()
-                    cursor.use {
-                        while (it.next()) {
-                            val dId = it.longValue(0)
-                            val mId = it.intValue(1)
-                            map.getOrPut(dId) { mutableListOf() }.add(mId)
+                    mIds.chunked(MAX_IDS_PER_QUERY).forEach { chunk ->
+                        val idStr = TextUtils.join(",", chunk)
+                        val cursor =
+                            if (dialogId != 0L) {
+                                db.queryFinalized("SELECT uid, mid FROM messages_v2 WHERE mid IN ($idStr) AND uid = $dialogId")
+                            } else {
+                                db.queryFinalized("SELECT uid, mid FROM messages_v2 WHERE mid IN ($idStr) AND is_channel = 0")
+                            } ?: return@intercept null
+                        cursor.use {
+                            while (it.next()) {
+                                val dId = it.longValue(0)
+                                val mId = it.intValue(1)
+                                map.getOrPut(dId) { mutableListOf() }.add(mId)
+                            }
                         }
                     }
 
