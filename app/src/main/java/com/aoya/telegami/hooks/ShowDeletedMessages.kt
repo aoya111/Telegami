@@ -51,8 +51,8 @@ object ShowDeletedMessages {
                     if (!Config.isFeatureEnabled("ShowDeletedMessages")) {
                         return@intercept chain.proceed(args.toTypedArray())
                     }
-                    val (dialogId, mIds) =
-                        Pair(args[0] as Long, args[1] as ArrayList<Int>)
+                    val dialogId = args[0] as Long
+                    val mIds = (args[1] as? List<*>)?.filterIsInstance<Int>() ?: emptyList()
 
                     val db = MessagesStorage(chain.thisObject!!).database
 
@@ -75,8 +75,10 @@ object ShowDeletedMessages {
                     }
 
                     var shouldDelete = true
-                    map.forEach { (dId, mIds) ->
-                        shouldDelete = shouldDelete && Globals.handleDeletedMessages(dId, mIds)
+                    map.forEach { (dId, ids) ->
+                        if (!Globals.handleDeletedMessages(dId, ids)) {
+                            shouldDelete = false
+                        }
                     }
 
                     if (shouldDelete) return@intercept chain.proceed(args.toTypedArray())

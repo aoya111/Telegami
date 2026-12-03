@@ -10,13 +10,15 @@ package com.aoya.telegami.hooks
  * permission meant for another.
  */
 class AllowedDeleteQueue(
-    private val ttlMillis: Long = 10_000,
+    private val exactTtlMillis: Long = 10_000,
+    private val wildcardTtlMillis: Long = 1_000,
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
     private data class Entry(
         val ids: Set<Int>,
         val dialogId: Long?,
         val createdAt: Long,
+        val ttlMillis: Long,
     )
 
     private val entries = ArrayDeque<Entry>()
@@ -27,13 +29,19 @@ class AllowedDeleteQueue(
     ) {
         synchronized(entries) {
             prune()
-            entries.addLast(Entry(ids.toSet(), dialogId, clock()))
+            when {
+                ids.isNotEmpty() ->
+                    entries.addLast(Entry(ids.toSet(), dialogId, clock(), exactTtlMillis))
+                // Topic deletes arrive without ids; keep a short, dialog-scoped
+                // wildcard instead of an open permit for any dialog.
+                dialogId != null ->
+                    entries.addLast(Entry(emptySet(), dialogId, clock(), wildcardTtlMillis))
+            }
         }
     }
 
     /**
-     * Consumes a matching permission. Empty [ids] means the caller could not
-     * read the delete arguments, so an empty entry acts as a wildcard.
+     * Consumes a matching permission. Empty [ids] never consumes one.
      */
     fun take(
         ids: List<Int>,
@@ -42,18 +50,16 @@ class AllowedDeleteQueue(
         synchronized(entries) {
             prune()
             if (ids.isEmpty()) return false
-            val exact =
-                entries.firstOrNull { entry ->
-                    entry.ids.isNotEmpty() && ids.isNotEmpty() && ids.all { it in entry.ids }
-                }
+
+            val exact = entries.firstOrNull { entry -> entry.ids.isNotEmpty() && ids.all { it in entry.ids } }
             if (exact != null) {
                 entries.remove(exact)
                 return true
             }
+
             val wildcard =
                 entries.firstOrNull { entry ->
-                    entry.ids.isEmpty() &&
-                        (entry.dialogId == null || dialogId == null || entry.dialogId == dialogId)
+                    entry.ids.isEmpty() && dialogId != null && entry.dialogId == dialogId
                 }
             if (wildcard != null) {
                 entries.remove(wildcard)
@@ -62,14 +68,8 @@ class AllowedDeleteQueue(
             false
         }
 
-    fun clear() {
-        synchronized(entries) { entries.clear() }
-    }
-
     private fun prune() {
-        val cutoff = clock() - ttlMillis
-        while (entries.isNotEmpty() && entries.first().createdAt < cutoff) {
-            entries.removeFirst()
-        }
+        val now = clock()
+        entries.removeAll { now - it.createdAt > it.ttlMillis }
     }
 }
