@@ -76,12 +76,53 @@ jobs:
           sha256sum ${{ steps.version.outputs.apk_name }}.apk > ${{ steps.version.outputs.apk_name }}.apk.sha256
           cat ${{ steps.version.outputs.apk_name }}.apk.sha256
 
+      - name: Generate release notes
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="v${{ steps.version.outputs.version_name }}"
+          # "What's Changed", "New Contributors" and "Full Changelog" are built
+          # by GitHub from PRs and tags; only the compatibility header is ours.
+          gh api "repos/${{ github.repository }}/releases/generate-notes" \
+            -f tag_name="$TAG" \
+            -f target_commitish="$GITHUB_SHA" \
+            --jq .body > generated.md
+
+          {
+            echo "## Compatibility"
+            echo
+            echo "Supported Telegram clients:"
+            echo
+            for variant in telegram nekogram octogram cherrygram; do
+              f="app/src/main/assets/obfuscation_mappings/$variant.json"
+              [ -f "$f" ] || continue
+              version=$(jq -r .version "$f")
+              code=$(jq -r '.version_code // empty' "$f")
+              case "$variant" in
+                telegram) name=Telegram ;;
+                nekogram) name=Nekogram ;;
+                octogram) name=OctoGram ;;
+                cherrygram) name=Cherrygram ;;
+                *) name=$variant ;;
+              esac
+              if [ -n "$code" ]; then
+                echo "- $name $version ($code)"
+              else
+                echo "- $name $version"
+              fi
+            done
+            echo
+            cat generated.md
+          } > release_body.md
+          cat release_body.md
+
       - name: Create Release
         uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3
         with:
           name: "Telegami v${{ steps.version.outputs.version_name }} (${{ steps.version.outputs.version_code }})"
           # Publish under the pushed tag; manual runs have no tag, so derive one.
           tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('v{0}', steps.version.outputs.version_name) }}
+          body_path: release_body.md
           files: |
             app/build/outputs/apk/release/${{ steps.version.outputs.apk_name }}.apk
             app/build/outputs/apk/release/${{ steps.version.outputs.apk_name }}.apk.sha256
@@ -98,6 +139,7 @@ jobs:
           # The store repo tags releases as <versionCode>-<versionName>.
           tag_name: ${{ steps.version.outputs.version_code }}-${{ steps.version.outputs.version_name }}
           name: "Telegami v${{ steps.version.outputs.version_name }} (${{ steps.version.outputs.version_code }})"
+          body_path: release_body.md
           files: |
             app/build/outputs/apk/release/${{ steps.version.outputs.apk_name }}.apk
             app/build/outputs/apk/release/${{ steps.version.outputs.apk_name }}.apk.sha256
