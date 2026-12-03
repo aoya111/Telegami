@@ -56,6 +56,13 @@ val keystoreProps =
 
 val hasReleaseKeystore = keystoreProps.getProperty("storeFile") != null
 
+// Derived so it cannot drift from the version name.
+fun derivedVersionCode(
+    major: Int,
+    minor: Int,
+    patch: Int,
+) = major * 10000 + minor * 100 + patch
+
 android {
     namespace = "com.aoya.telegami"
     compileSdk = 37
@@ -64,7 +71,12 @@ android {
         applicationId = "com.aoya.telegami"
         minSdk = 26
         targetSdk = 35
-        versionCode = versionProps.getProperty("versionCode").toInt()
+        versionCode =
+            derivedVersionCode(
+                versionProps.getProperty("major").toInt(),
+                versionProps.getProperty("minor").toInt(),
+                versionProps.getProperty("patch").toInt(),
+            )
         versionName = versionProps.getProperty("versionName")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -167,12 +179,7 @@ tasks.register("bumpVersion") {
 
         val newVersion = "$newMajor.$newMinor.$newPatch"
 
-        val newCode =
-            if (bumpType == "major") {
-                newMajor * 10000
-            } else {
-                versionProps.getProperty("versionCode")!!.toInt() + 1
-            }
+        val newCode = derivedVersionCode(newMajor, newMinor, newPatch)
 
         versionProps["major"] = newMajor.toString()
         versionProps["minor"] = newMinor.toString()
