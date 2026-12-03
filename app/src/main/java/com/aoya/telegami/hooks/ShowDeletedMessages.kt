@@ -67,10 +67,12 @@ object ShowDeletedMessages {
                     } ?: return@intercept null
 
                     val map = mutableMapOf<Long, MutableList<Int>>()
-                    while (cursor.next()) {
-                        val dId = cursor.longValue(0)
-                        val mId = cursor.intValue(1)
-                        map.getOrPut(dId) { mutableListOf() }.add(mId)
+                    cursor.use {
+                        while (it.next()) {
+                            val dId = it.longValue(0)
+                            val mId = it.intValue(1)
+                            map.getOrPut(dId) { mutableListOf() }.add(mId)
+                        }
                     }
 
                     var shouldDelete = true

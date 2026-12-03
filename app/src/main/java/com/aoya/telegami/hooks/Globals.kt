@@ -9,11 +9,16 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
 
 object Globals {
+    private const val RETENTION_DAYS = 90L
+    private const val DAY_MILLIS = 24 * 60 * 60 * 1000L
+
     private val allowedDeletes = AllowedDeleteQueue()
     private val lastAllowedAt = AtomicLong(0)
+    private val pruned = AtomicBoolean(false)
     val coroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private val deletedMessagesCache = ConcurrentHashMap<Pair<Long, Int>, DeletedMessage>()
@@ -29,6 +34,7 @@ object Globals {
     ): DeletedMessage? = deletedMessagesCache[dialogId to msgId]
 
     fun loadDeletedMessagesForDialog(dialogId: Long) {
+        if (pruned.compareAndSet(false, true)) pruneOldDeletedMessages()
         coroutineScope.launch {
             try {
                 val deleted = Telegami.db.deletedMessageDao().getAllForDialog(dialogId)
@@ -37,6 +43,20 @@ object Globals {
                 }
             } catch (e: Exception) {
                 logw("Failed to load deleted messages for dialog $dialogId: ${e.message}")
+            }
+        }
+    }
+
+    private fun pruneOldDeletedMessages() {
+        coroutineScope.launch {
+            try {
+                val removed =
+                    Telegami.db.deletedMessageDao().deleteOlderThan(
+                        System.currentTimeMillis() - RETENTION_DAYS * DAY_MILLIS,
+                    )
+                if (removed > 0) logd("Pruned $removed deleted-message rows older than $RETENTION_DAYS days")
+            } catch (e: Exception) {
+                logw("Failed to prune deleted messages: ${e.message}")
             }
         }
     }

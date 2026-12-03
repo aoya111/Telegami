@@ -44,6 +44,9 @@ interface DeletedMessageDao {
     @Query("DELETE FROM DeletedMessage WHERE dialogId = :dialogId")
     suspend fun deleteAllForDialog(dialogId: Long)
 
+    @Query("DELETE FROM DeletedMessage WHERE createdAt < :cutoff")
+    suspend fun deleteOlderThan(cutoff: Long): Int
+
     @Query("DELETE FROM DeletedMessage")
     suspend fun deleteAll()
 }
