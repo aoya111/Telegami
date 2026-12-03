@@ -1,6 +1,7 @@
 package com.aoya.telegami.service
 
 import android.content.SharedPreferences
+import com.aoya.telegami.util.logd
 import com.aoya.telegami.util.logi
 import com.aoya.telegami.util.logw
 import java.util.concurrent.ConcurrentHashMap
@@ -40,7 +41,7 @@ object Config {
             featureCache[featureKey]
                 ?: runCatching { featPref?.getBoolean(featureKey, false) }.getOrNull()
                 ?: false
-        logi("Read remote feature $featureKey: $enabled")
+        logd("Read remote feature $featureKey: $enabled")
         return enabled
     }
 
@@ -49,7 +50,7 @@ object Config {
         defaultValue: Int = 0,
     ): Int {
         val value = featPref?.getInt(featureKey, defaultValue) ?: defaultValue
-        logi("Read remote feature value $featureKey: $value")
+        logd("Read remote feature value $featureKey: $value")
         return value
     }
 

@@ -102,8 +102,8 @@ object Privacy {
                             }
                         } else if (onComplete != null && !boolResponse) {
                             val fakeRes = TLRPC.TLMessagesAffectedMessages.allocate()
-                            // Private read responses process pts; a fake -1
-                            // corrupts the update state, so use the real pts.
+                            // -1 is a sentinel the host ignores; Nekogram's
+                            // private read path processes pts, so pass the real one.
                             val pts = if (isNeko) currentPts(classLoader) else -1
                             if (fakeRes != null && (!isNeko || pts >= 0)) {
                                 fakeRes.pts = pts

@@ -20,20 +20,16 @@ object ShowDeletedMessages {
     fun install(xposed: XposedInterface, classLoader: ClassLoader) {
         val deleteMessages = classLoader.findMethod(MESSAGES_CONTROLLER_CN, "deleteMessages", 12)
         xposed.hook(deleteMessages).intercept { chain ->
-            val args = chain.args.toMutableList()
-            var result: Any? = null
-            var hasResult = false
             try {
-                    if (Config.isFeatureEnabled("ShowDeletedMessages")) {
-                        val ids = (args.getOrNull(0) as? Collection<*>)?.filterIsInstance<Int>() ?: emptyList()
-                        val dialogId = args.getOrNull(3) as? Long
-                        Globals.allowNextDeletion(ids, dialogId)
-                    }
+                if (Config.isFeatureEnabled("ShowDeletedMessages")) {
+                    val ids = (chain.args.getOrNull(0) as? Collection<*>)?.filterIsInstance<Int>() ?: emptyList()
+                    val dialogId = chain.args.getOrNull(3) as? Long
+                    Globals.allowNextDeletion(ids, dialogId)
+                }
             } catch (throwable: Throwable) {
                 Log.e("Telegami", "Hook callback failed before ${deleteMessages.name}", throwable)
             }
-            if (!hasResult) result = chain.proceed(args.toTypedArray())
-            result
+            chain.proceed(chain.args.toTypedArray())
         }
 
         // 13.2.2 takes 6 params; older official builds took 5.
@@ -94,20 +90,11 @@ object ShowDeletedMessages {
         runCatching {
             val method = classLoader.findMethod(MESSAGES_CONTROLLER_CN, "markDialogMessageAsDeleted")
             xposed.hook(method).intercept { chain ->
-                val args = chain.args.toMutableList()
-                var result: Any? = Unit
-                var hasResult = true
-                try {
-                    if (!Config.isFeatureEnabled("ShowDeletedMessages")) {
-                        return@intercept chain.proceed(args.toTypedArray())
-                    }
-                    result = Unit
-                } catch (throwable: Throwable) {
-                    hasResult = false
-                    Log.e("Telegami", "Hook callback failed before ${method.name}", throwable)
+                if (Config.isFeatureEnabled("ShowDeletedMessages")) {
+                    Unit
+                } else {
+                    chain.proceed(chain.args.toTypedArray())
                 }
-                if (!hasResult) result = chain.proceed(args.toTypedArray())
-                result
             }
         }.onFailure {
             Log.w("Telegami", "markDialogMessageAsDeleted hook unavailable: ${it.message}")
@@ -139,20 +126,11 @@ object ShowDeletedMessages {
         runCatching {
             val removeDeleted = classLoader.findMethod(NOTIFICATIONS_CONTROLLER_CN, "removeDeletedMessagesFromNotifications")
             xposed.hook(removeDeleted).intercept { chain ->
-                val args = chain.args.toMutableList()
-                var result: Any? = Unit
-                var hasResult = true
-                try {
-                    if (!Config.isFeatureEnabled("ShowDeletedMessages")) {
-                        return@intercept chain.proceed(args.toTypedArray())
-                    }
-                    result = Unit
-                } catch (throwable: Throwable) {
-                    hasResult = false
-                    Log.e("Telegami", "Hook callback failed before ${removeDeleted.name}", throwable)
+                if (Config.isFeatureEnabled("ShowDeletedMessages")) {
+                    Unit
+                } else {
+                    chain.proceed(chain.args.toTypedArray())
                 }
-                if (!hasResult) result = chain.proceed(args.toTypedArray())
-                result
             }
         }.onFailure {
             Log.w("Telegami", "removeDeletedMessagesFromNotifications unavailable: ${it.message}")

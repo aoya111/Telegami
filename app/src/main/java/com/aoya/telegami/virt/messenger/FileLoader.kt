@@ -27,13 +27,6 @@ class FileLoader(
 
         val MEDIA_DIR_CACHE = 4
 
-        fun getInternalCacheDir(): File =
-            (Telegami.loadClass(resolver.get(OBJ_PATH)) as Class<Any>)
-                .resolve()
-                .firstMethod {
-                    name = resolver.getMethod(OBJ_PATH, "getInternalCacheDir")
-                }.invoke()!! as File
-
         fun getDirectory(type: Int): File =
             (Telegami.loadClass(resolver.get(OBJ_PATH)) as Class<Any>)
                 .resolve()

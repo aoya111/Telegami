@@ -39,19 +39,11 @@ object PreventSecretMediaDeletion {
         runCatching {
             val sendDelete = classLoader.findMethod(CHAT_ACTIVITY_CN, "sendSecretMediaDelete")
             xposed.hook(sendDelete).intercept { chain ->
-                if (!Config.isFeatureEnabled("PreventSecretMediaDeletion")) {
-                    return@intercept chain.proceed(chain.args.toTypedArray())
+                if (Config.isFeatureEnabled("PreventSecretMediaDeletion")) {
+                    null
+                } else {
+                    chain.proceed(chain.args.toTypedArray())
                 }
-                val args = chain.args.toMutableList()
-                var result: Any? = null
-                var hasResult = false
-                try {
-                    hasResult = true
-                } catch (throwable: Throwable) {
-                    Log.e("Telegami", "Hook callback failed before ${sendDelete.name}", throwable)
-                }
-                if (!hasResult) result = chain.proceed(args.toTypedArray())
-                result
             }
         }.onFailure {
             Log.w("Telegami", "sendSecretMediaDelete hook unavailable: ${it.message}")
@@ -80,8 +72,6 @@ object PreventSecretMediaDeletion {
             // media is no longer emptied separately from the message row, so
             // only the Nekogram inlined lambda needs the extra hook.
             installEmptyMediaLambdaHook(xposed, classLoader)
-        }
-        if (Telegami.packageName == "tw.nekomimi.nekogram") {
             // Nekogram 13.2.2 inlines openMedia into q.s0(ChatMessageCell, float, float).
             // The host class/method lives in nekogram.json as a virtual entry.
             val openMedia =

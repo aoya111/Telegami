@@ -84,10 +84,6 @@ object Globals {
         }
     }
 
-    fun addDeletedMessageToCache(msg: DeletedMessage) {
-        withCache { it[msg.dialogId to msg.id] = msg }
-    }
-
     fun addDeletedMessagesToCache(messages: List<DeletedMessage>) {
         withCache { cache ->
             messages.forEach { msg ->

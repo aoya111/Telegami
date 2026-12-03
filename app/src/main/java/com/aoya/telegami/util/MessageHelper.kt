@@ -33,19 +33,6 @@ object MessageHelper {
             }
         }
 
-    fun createEditedString(msgObj: MessageObject): CharSequence =
-        SpannableStringBuilder().apply {
-            append(icons["edit"])
-            append(' ')
-            msgObj.messageOwner?.let {
-                append(
-                    LocaleController.getInstance().getFormatterDay().format(
-                        it.date.toLong() * 1000,
-                    ),
-                )
-            }
-        }
-
     /**
      * Telegram 13.2.2 moved localized strings out of resources.arsc, so the
      * "EditedMessage" label cannot be looked up by name. Rebuild the marker

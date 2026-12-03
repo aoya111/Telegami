@@ -11,16 +11,6 @@ object Logger {
         xposedLogger = logger
     }
 
-    // Verbose - debug builds only, never to Xposed
-    fun v(
-        message: String,
-        source: String? = null,
-    ) {
-        if (!BuildConfig.ENABLE_LOGS) return
-        val fullMessage = if (source != null) "[$source] $message" else message
-        Log.v(TAG, fullMessage)
-    }
-
     // Debug - debug builds only, never to Xposed
     fun d(
         message: String,
