@@ -49,14 +49,14 @@ jobs:
           echo "name=$NAME" >> "$GITHUB_OUTPUT"
 
       - name: Download release assets
-        uses: robinraju/release-downloader@v1
+        uses: robinraju/release-downloader@28fc21f50d76778e7023361aa1f863e717d3d56f # v1
         with:
           repository: ${{ github.repository }}
           tag: ${{ steps.release.outputs.tag }}
           fileName: "*.apk*"
 
       - name: Create release in Xposed repo
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3
         with:
           repository: Xposed-Modules-Repo/com.aoya.telegami
           token: ${{ secrets.XPOSED_REPO_TOKEN }}
