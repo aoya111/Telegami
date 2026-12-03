@@ -21,6 +21,7 @@ import com.aoya.telegami.hooks.ShowDeletedMessages
 import com.aoya.telegami.hooks.UnlockChannelFeatures
 import com.aoya.telegami.util.Logger
 import io.github.libxposed.api.XposedModule
+import java.io.File
 import io.github.libxposed.api.XposedModuleInterface.PackageLoadedParam
 
 class XposedInit : XposedModule() {
@@ -38,6 +39,7 @@ class XposedInit : XposedModule() {
             val result = chain.proceed()
             try {
                 val application = chain.thisObject as Application
+                if (!isMainProcess(param.packageName)) return@intercept result
                 Telegami.init(
                     getModuleApplicationInfo().sourceDir,
                     application,
@@ -50,6 +52,16 @@ class XposedInit : XposedModule() {
             result
         }
     }
+
+    /**
+     * UI hooks only run in the main process. Push/widget processes would
+     * otherwise parse the mappings, load translations and open the database
+     * again for nothing.
+     */
+    private fun isMainProcess(packageName: String): Boolean =
+        runCatching {
+            File("/proc/self/cmdline").readText().trim('\u0000') == packageName
+        }.getOrDefault(true)
 
     private fun installHooks(classLoader: ClassLoader) {
         fun install(
