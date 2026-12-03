@@ -80,8 +80,8 @@ class TLRPC {
             set(value) = fieldFlags.set(value)
 
         var flags2: Int
-            get() = fieldFlags.get<Int>()!!
-            set(value) = fieldFlags.set(value)
+            get() = fieldFlags2.get<Int>()!!
+            set(value) = fieldFlags2.set(value)
 
         var color: PeerColor?
             get() =

@@ -28,9 +28,7 @@ object MessageHelper {
             append(' ')
             msg.createdAt?.let {
                 append(
-                    LocaleController.getInstance().getFormatterDay().format(
-                        it.toLong() * 1000,
-                    ),
+                    LocaleController.getInstance().getFormatterDay().format(it.toLong()),
                 )
             }
         }
