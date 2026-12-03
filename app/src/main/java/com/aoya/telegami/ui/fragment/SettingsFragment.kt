@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.View
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.preference.ListPreference
 import androidx.preference.PreferenceDataStore
 import androidx.preference.PreferenceFragmentCompat
@@ -19,7 +20,7 @@ import com.aoya.telegami.ui.util.setupToolbar
 import com.aoya.telegami.util.PackageHelper.findEnabledAppComponent
 import com.google.android.material.color.DynamicColors
 import dev.androidbroadcast.vbpd.viewBinding
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.launch
 
 class SettingsFragment :
     Fragment(R.layout.fragment_settings),
@@ -39,7 +40,7 @@ class SettingsFragment :
 
         setEdge2EdgeFlags(binding.root)
 
-        runBlocking {
+        viewLifecycleOwner.lifecycleScope.launch {
             PrefManager.isLauncherIconInvisible.emit(findEnabledAppComponent(telegamiApp) == null)
         }
 
