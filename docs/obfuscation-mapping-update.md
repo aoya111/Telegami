@@ -52,6 +52,28 @@ It reuses anything already under `~/workdir/apks/<client>/`. If a download
 fails (or the CI artifact expired), fetch it yourself and pass `--apk` or
 `--mapping`.
 
+### `scripts/verify_structure.py`
+
+Checks members whose shape is stable even when R8 renames them: the field
+passed next to `"chat_id"`, the field assigned from `"my_profile"`, the only
+field of type `TLRPC.Message`, or an exact method signature.
+
+```bash
+python3 scripts/verify_structure.py \
+  app/src/main/assets/obfuscation_mappings/telegram.json /path/to/sources
+```
+
+With `--suggest` it prints candidates for each rule instead. This is the
+source-only path for official Telegram, which has no R8 `mapping.txt`:
+
+```bash
+python3 scripts/verify_structure.py \
+  app/src/main/assets/obfuscation_mappings/telegram.json /path/to/sources --suggest
+```
+
+Rules are deliberately few; each is verified against a real client build
+before it is added.
+
 ### `scripts/update_obfuscation_mapping.py`
 
 This is the generator.
