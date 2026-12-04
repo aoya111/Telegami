@@ -38,6 +38,20 @@ members from JADX is possible but slow and version-fragile.
 
 ## 2. Tools
 
+### `scripts/fetch_client.py`
+
+Downloads the APK, fetches the Nekogram R8 mapping from the upstream CI
+`outputs` artifact, decompiles with JADX and runs the audit:
+
+```bash
+python3 scripts/fetch_client.py nekogram 13.4.1
+python3 scripts/fetch_client.py telegram 13.4.2
+```
+
+It reuses anything already under `~/workdir/apks/<client>/`. If a download
+fails (or the CI artifact expired), fetch it yourself and pass `--apk` or
+`--mapping`.
+
 ### `scripts/update_obfuscation_mapping.py`
 
 This is the generator.
