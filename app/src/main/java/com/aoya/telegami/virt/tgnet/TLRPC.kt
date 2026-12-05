@@ -227,6 +227,34 @@ class TLRPC {
             get() = fieldNoForwards.get<Boolean>()!!
             set(value) = fieldNoForwards.set(value)
 
+        private val fieldBroadcast by lazy {
+            runCatching {
+                instance
+                    .asResolver()
+                    .firstField {
+                        name = resolver.getField(objPath, "broadcast")
+                        superclass()
+                    }
+            }.getOrNull()
+        }
+
+        val broadcast: Boolean?
+            get() = fieldBroadcast?.get() as? Boolean
+
+        private val fieldMegagroup by lazy {
+            runCatching {
+                instance
+                    .asResolver()
+                    .firstField {
+                        name = resolver.getField(objPath, "megagroup")
+                        superclass()
+                    }
+            }.getOrNull()
+        }
+
+        val megagroup: Boolean?
+            get() = fieldMegagroup?.get() as? Boolean
+
         fun getNativeInstance() = instance
     }
 

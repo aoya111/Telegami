@@ -26,10 +26,17 @@
 
     <!-- Messages & Media -->
     <PreferenceCategory app:title="@string/feat_category_messages">
-        <SwitchPreferenceCompat
-            app:key="showDeletedMessages"
-            app:title="@string/feat_show_deleted_messages"
-            app:summary="@string/feat_show_deleted_messages_desc" />
+        <MultiSelectListPreference
+            app:key="showDeletedIn"
+            app:title="@string/feat_show_deleted_in"
+            app:summary="@string/feat_show_deleted_in_desc"
+            app:entries="@array/show_deleted_in_texts"
+            app:entryValues="@array/show_deleted_in_values"
+            app:defaultValue="@array/show_deleted_in_defaults" />
+        <Preference
+            app:key="clearDeletedMessages"
+            app:title="@string/feat_clear_deleted_messages"
+            app:summary="@string/feat_clear_deleted_messages_desc" />
         <MultiSelectListPreference
             app:key="markMessages"
             app:title="@string/feat_mark_messages"

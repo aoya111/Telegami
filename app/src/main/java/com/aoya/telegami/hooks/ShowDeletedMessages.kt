@@ -1,7 +1,6 @@
 package com.aoya.telegami.hooks
 
 import android.text.TextUtils
-import com.aoya.telegami.service.Config
 import com.aoya.telegami.virt.messenger.MessagesStorage
 import com.aoya.telegami.virt.messenger.NotificationCenter
 import com.aoya.telegami.util.findMethod
@@ -18,10 +17,12 @@ object ShowDeletedMessages {
     // One IN (...) per chunk keeps the statement below SQLite's length limit.
     private const val MAX_IDS_PER_QUERY = 500
     fun install(xposed: XposedInterface, classLoader: ClassLoader) {
+        Globals.installDeletedMessageFilter()
+        ClearDeletedMessages.install()
         val deleteMessages = classLoader.findMethod(MESSAGES_CONTROLLER_CN, "deleteMessages", 12)
         xposed.hook(deleteMessages).intercept { chain ->
             try {
-                if (Config.isFeatureEnabled("ShowDeletedMessages")) {
+                if (Globals.isShowDeletedEnabled()) {
                     val ids = (chain.args.getOrNull(0) as? Collection<*>)?.filterIsInstance<Int>() ?: emptyList()
                     val dialogId = chain.args.getOrNull(3) as? Long
                     Globals.allowNextDeletion(ids, dialogId)
@@ -44,7 +45,7 @@ object ShowDeletedMessages {
             var result: Any? = null
             var hasResult = false
             try {
-                    if (!Config.isFeatureEnabled("ShowDeletedMessages")) {
+                    if (!Globals.isShowDeletedEnabled()) {
                         return@intercept chain.proceed(args.toTypedArray())
                     }
                     val dialogId = args[0] as Long
@@ -90,7 +91,7 @@ object ShowDeletedMessages {
         runCatching {
             val method = classLoader.findMethod(MESSAGES_CONTROLLER_CN, "markDialogMessageAsDeleted")
             xposed.hook(method).intercept { chain ->
-                if (Config.isFeatureEnabled("ShowDeletedMessages")) {
+                if (Globals.isShowDeletedEnabled()) {
                     Unit
                 } else {
                     chain.proceed(chain.args.toTypedArray())
@@ -107,7 +108,7 @@ object ShowDeletedMessages {
                 var result: Any? = null
                 var hasResult = false
                 try {
-                    if (!Config.isFeatureEnabled("ShowDeletedMessages")) {
+                    if (!Globals.isShowDeletedEnabled()) {
                         return@intercept chain.proceed(args.toTypedArray())
                     }
                     if (Globals.wasDeletionAllowedRecently()) return@intercept chain.proceed(args.toTypedArray())
@@ -126,7 +127,7 @@ object ShowDeletedMessages {
         runCatching {
             val removeDeleted = classLoader.findMethod(NOTIFICATIONS_CONTROLLER_CN, "removeDeletedMessagesFromNotifications")
             xposed.hook(removeDeleted).intercept { chain ->
-                if (Config.isFeatureEnabled("ShowDeletedMessages")) {
+                if (Globals.isShowDeletedEnabled()) {
                     Unit
                 } else {
                     chain.proceed(chain.args.toTypedArray())

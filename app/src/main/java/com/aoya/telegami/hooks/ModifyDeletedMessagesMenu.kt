@@ -1,7 +1,6 @@
 package com.aoya.telegami.hooks
 
 import com.aoya.telegami.Telegami
-import com.aoya.telegami.service.Config
 import com.aoya.telegami.virt.messenger.LocaleController
 import com.aoya.telegami.virt.messenger.MessageObject
 import com.aoya.telegami.util.findMethod
@@ -23,7 +22,7 @@ object ModifyDeletedMessagesMenu {
                     val arrayList2 = args[2] as? ArrayList<String> ?: return@intercept chain.proceed(args.toTypedArray())
                     val arrayList3 = args[3] as? ArrayList<Int> ?: return@intercept chain.proceed(args.toTypedArray())
 
-                    if (Config.isFeatureEnabled("ShowDeletedMessages") &&
+                    if (Globals.isShowDeletedEnabled() &&
                         Globals.isDeletedMessage(msgObj.getDialogId(), msgObj.getId())
                     ) {
                         arrayList2.add(LocaleController.getString(Telegami.getResource("Copy", "string"), "Copy"))

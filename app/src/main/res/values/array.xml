@@ -29,6 +29,30 @@
     </string-array>
     <string-array name="mark_messages_defaults" />
 
+    <string-array name="show_deleted_in_texts">
+        <item>@string/feat_show_deleted_in_private</item>
+        <item>@string/feat_show_deleted_in_groups</item>
+        <item>@string/feat_show_deleted_in_channels</item>
+    </string-array>
+    <string-array name="show_deleted_in_values" translatable="false">
+        <item>private_chat</item>
+        <item>groups</item>
+        <item>channels</item>
+    </string-array>
+    <string-array name="show_deleted_in_defaults">
+        <item>private_chat</item>
+        <item>groups</item>
+        <item>channels</item>
+    </string-array>
+
+    <string-array name="clear_deleted_ages">
+        <item>@string/feat_clear_deleted_age_7</item>
+        <item>@string/feat_clear_deleted_age_30</item>
+        <item>@string/feat_clear_deleted_age_90</item>
+        <item>@string/feat_clear_deleted_age_180</item>
+        <item>@string/feat_clear_deleted_age_365</item>
+    </string-array>
+
     <string-array name="boost_download_texts">
         <item>@string/feat_boost_download_off</item>
         <item>@string/feat_boost_download_on</item>

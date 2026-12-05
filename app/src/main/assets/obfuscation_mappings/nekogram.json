@@ -479,6 +479,14 @@
     },
     "org.telegram.tgnet.TLRPC$Chat": {
       "fields": {
+        "broadcast": {
+          "hint": null,
+          "obfuscated": "o"
+        },
+        "megagroup": {
+          "hint": null,
+          "obfuscated": "p"
+        },
         "noforwards": {
           "hint": null,
           "obfuscated": "F"

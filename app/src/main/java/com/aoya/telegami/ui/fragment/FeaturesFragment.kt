@@ -2,11 +2,15 @@ package com.aoya.telegami.ui.fragment
 
 import android.os.Bundle
 import android.view.View
+import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
+import androidx.preference.Preference
 import androidx.preference.PreferenceDataStore
 import androidx.preference.PreferenceFragmentCompat
 import com.aoya.telegami.R
+import com.aoya.telegami.core.DeletedMessageFilter
 import com.aoya.telegami.databinding.FragmentSettingsBinding
 import com.aoya.telegami.service.PrefManager
 import com.aoya.telegami.ui.util.navController
@@ -83,7 +87,6 @@ class FeaturesFragment :
                 "hideOnlineStatus",
                 "hideTyping",
                 "hideStoryViewStatus",
-                "showDeletedMessages",
                 "preventSecretMediaDeletion",
                 "allowSaveVideos",
                 "unlockChannelFeatures",
@@ -93,7 +96,7 @@ class FeaturesFragment :
 
         private val stringKeys = setOf("boostDownload")
 
-        private val multiSelectKeys = setOf("hideSeen", "markMessages")
+        private val multiSelectKeys = setOf("hideSeen", "markMessages", "showDeletedIn")
 
         override fun getBoolean(
             key: String,
@@ -131,6 +134,17 @@ class FeaturesFragment :
                     "markMessages" -> {
                         if (PrefManager.isFeatureEnabled("MarkMessagesDeleted")) enabledOptions.add("deleted")
                         if (PrefManager.isFeatureEnabled("MarkMessagesEdited")) enabledOptions.add("edited")
+                    }
+
+                    "showDeletedIn" -> {
+                        val mode =
+                            DeletedMessageFilter.effectiveMode(
+                                PrefManager.getFeatureValue("ShowDeletedIn", -1),
+                                PrefManager.isFeatureEnabled("ShowDeletedMessages"),
+                            )
+                        if (mode and DeletedMessageFilter.PRIVATE_CHATS != 0) enabledOptions.add("private_chat")
+                        if (mode and DeletedMessageFilter.GROUPS != 0) enabledOptions.add("groups")
+                        if (mode and DeletedMessageFilter.CHANNELS != 0) enabledOptions.add("channels")
                     }
                 }
                 enabledOptions
@@ -175,6 +189,14 @@ class FeaturesFragment :
                         PrefManager.setFeatureEnabled("MarkMessagesDeleted", values?.contains("deleted") == true)
                         PrefManager.setFeatureEnabled("MarkMessagesEdited", values?.contains("edited") == true)
                     }
+
+                    "showDeletedIn" -> {
+                        var mode = 0
+                        if (values?.contains("private_chat") == true) mode = mode or DeletedMessageFilter.PRIVATE_CHATS
+                        if (values?.contains("groups") == true) mode = mode or DeletedMessageFilter.GROUPS
+                        if (values?.contains("channels") == true) mode = mode or DeletedMessageFilter.CHANNELS
+                        PrefManager.setFeatureValue("ShowDeletedIn", mode)
+                    }
                 }
             } else {
                 throw IllegalArgumentException("Invalid key: $key")
@@ -189,6 +211,38 @@ class FeaturesFragment :
         ) {
             preferenceManager.preferenceDataStore = SettingsPreferenceDataStore()
             setPreferencesFromResource(R.xml.features, rootKey)
+            findPreference<Preference>("clearDeletedMessages")?.setOnPreferenceClickListener {
+                showClearDeletedDialog()
+                true
+            }
+        }
+
+        private fun showClearDeletedDialog() {
+            var selected = 2
+            AlertDialog
+                .Builder(requireContext())
+                .setTitle(R.string.feat_clear_deleted_messages)
+                .setSingleChoiceItems(R.array.clear_deleted_ages, selected) { _, which ->
+                    selected = which
+                }.setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.feat_clear_deleted_confirm) { _, _ ->
+                    PrefManager.setFeatureValue(
+                        DeletedMessageFilter.CLEAR_DAYS_KEY,
+                        CLEAR_AGE_DAYS[selected],
+                    )
+                    val next = PrefManager.getFeatureValue(DeletedMessageFilter.CLEAR_REQUEST_KEY, 0) + 1
+                    PrefManager.setFeatureValue(DeletedMessageFilter.CLEAR_REQUEST_KEY, next)
+                    Toast
+                        .makeText(
+                            requireContext(),
+                            R.string.feat_clear_deleted_requested,
+                            Toast.LENGTH_SHORT,
+                        ).show()
+                }.show()
+        }
+
+        private companion object {
+            val CLEAR_AGE_DAYS = intArrayOf(7, 30, 90, 180, 365)
         }
     }
 }

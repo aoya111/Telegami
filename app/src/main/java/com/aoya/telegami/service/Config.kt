@@ -5,10 +5,12 @@ import com.aoya.telegami.util.logd
 import com.aoya.telegami.util.logi
 import com.aoya.telegami.util.logw
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CopyOnWriteArrayList
 
 object Config {
     private var featPref: SharedPreferences? = null
     private val featureCache = ConcurrentHashMap<String, Boolean>()
+    private val listeners = CopyOnWriteArrayList<(String?) -> Unit>()
 
     // Remote prefs are written by the module UI in another process; refresh the
     // cache instead of keeping the snapshot taken at process start.
@@ -18,14 +20,18 @@ object Config {
                 reload(prefs)
             } else {
                 runCatching {
-                    if (prefs.contains(key)) {
-                        featureCache[key] = prefs.getBoolean(key, false)
-                    } else {
-                        featureCache.remove(key)
+                    when (val value = prefs.all[key]) {
+                        is Boolean -> featureCache[key] = value
+                        null -> featureCache.remove(key)
                     }
                 }
             }
+            listeners.forEach { listener -> runCatching { listener(key) } }
         }
+
+    fun addListener(listener: (String?) -> Unit) {
+        listeners.add(listener)
+    }
 
     fun init(preferences: SharedPreferences) {
         featPref?.let { runCatching { it.unregisterOnSharedPreferenceChangeListener(listener) } }

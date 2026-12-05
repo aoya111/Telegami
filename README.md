@@ -44,7 +44,8 @@
 
 ### Message Management
 
-- Show deleted messages
+- Show deleted messages, filtered per chat type (private chats, groups, channels; none = off)
+- Clear preserved deleted messages older than a chosen age
 - Mark deleted/edited messages in chat
 - and more...
 

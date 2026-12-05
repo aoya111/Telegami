@@ -46,7 +46,7 @@ object MarkMessages {
             val result = chain.proceed(args.toTypedArray())
             try {
                 val o = ChatActivity(chain.thisObject!!)
-                if (Config.isFeatureEnabled("ShowDeletedMessages")) {
+                if (Globals.isShowDeletedEnabled()) {
                     Globals.loadDeletedMessagesForDialog(o.dialogId)
                 }
             } catch (throwable: Throwable) {

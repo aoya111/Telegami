@@ -27,8 +27,20 @@
     <string name="feat_hide_online_status_desc">Hide online status</string>
     <string name="feat_hide_typing">Hide typing</string>
     <string name="feat_hide_typing_desc">Hide typing</string>
-    <string name="feat_show_deleted_messages">Show deleted messages</string>
-    <string name="feat_show_deleted_messages_desc">Show deleted messages</string>
+    <string name="feat_show_deleted_in">Show deleted messages in</string>
+    <string name="feat_show_deleted_in_desc">Pick which chat types keep deleted messages (none = off)</string>
+    <string name="feat_show_deleted_in_private">Private chats</string>
+    <string name="feat_show_deleted_in_groups">Groups</string>
+    <string name="feat_show_deleted_in_channels">Channels</string>
+    <string name="feat_clear_deleted_messages">Clear old deleted messages</string>
+    <string name="feat_clear_deleted_messages_desc">Delete preserved messages older than the age you pick</string>
+    <string name="feat_clear_deleted_age_7">7 days</string>
+    <string name="feat_clear_deleted_age_30">30 days</string>
+    <string name="feat_clear_deleted_age_90">90 days</string>
+    <string name="feat_clear_deleted_age_180">180 days</string>
+    <string name="feat_clear_deleted_age_365">1 year</string>
+    <string name="feat_clear_deleted_confirm">Clear</string>
+    <string name="feat_clear_deleted_requested">Clear requested; it applies when the client next loads a chat</string>
     <string name="feat_mark_messages">Mark messages</string>
     <string name="feat_mark_messages_desc">Mark messages in chat</string>
     <string name="feat_mark_messages_deleted">Deleted</string>
