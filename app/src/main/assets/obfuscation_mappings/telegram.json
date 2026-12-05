@@ -613,6 +613,48 @@
           "obfuscated": "o"
         }
       }
+    },
+    "org.telegram.ui.Stories.PeerStoriesView": {
+      "methods": {
+        "saveCurrentStory": {
+          "hint": null,
+          "obfuscated": "O0"
+        }
+      },
+      "fields": {},
+      "hint": null,
+      "obfuscated": "b28"
+    },
+    "org.telegram.ui.Stories.PeerStoriesView$StoryMenu": {
+      "methods": {
+        "populate": {
+          "hint": null,
+          "obfuscated": "j"
+        }
+      },
+      "fields": {
+        "viewer": {
+          "hint": null,
+          "obfuscated": "x"
+        },
+        "resourcesProvider": {
+          "hint": null,
+          "obfuscated": "d"
+        }
+      },
+      "hint": null,
+      "obfuscated": "w18"
+    },
+    "org.telegram.ui.ActionBar.ActionBarMenuItem": {
+      "methods": {
+        "addToMenu": {
+          "hint": null,
+          "obfuscated": "c"
+        }
+      },
+      "fields": {},
+      "hint": null,
+      "obfuscated": "o7"
     }
   },
   "version_code": 74071

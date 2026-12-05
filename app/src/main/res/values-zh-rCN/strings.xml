@@ -35,8 +35,8 @@
     <string name="feat_prevent_secret_media_deletion_desc">防止秘密聊天中的媒体被删除</string>
     <string name="feat_unlock_channel_features">解锁频道功能</string>
     <string name="feat_unlock_channel_features_desc">解锁频道的所有受限和加密功能</string>
-    <string name="feat_allow_save_videos">允许故事截屏</string>
-    <string name="feat_allow_save_videos_desc">允许对受保护的故事截屏</string>
+    <string name="feat_allow_save_videos">允许保存故事</string>
+    <string name="feat_allow_save_videos_desc">允许对受保护的故事截屏和保存</string>
     <string name="feat_disable_ads">禁用广告</string>
     <string name="feat_disable_ads_desc">禁用广告</string>
     <string name="feat_fake_premium">启用 Telegram 本地会员</string>

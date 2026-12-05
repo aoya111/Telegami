@@ -16,8 +16,8 @@
     <string name="feat_prevent_secret_media_deletion_desc">تعطيل حذف الوسائط السرية</string>
     <string name="feat_unlock_channel_features">فتح جميع الخصائص المشفره والمغلقه</string>
     <string name="feat_unlock_channel_features_desc">فتح جميع الخصائص المشفره والمغلقه للقنوات</string>
-    <string name="feat_allow_save_videos">السماح بلقطات شاشة القصص</string>
-    <string name="feat_allow_save_videos_desc">السماح بلقطات شاشة القصص المحمية</string>
+    <string name="feat_allow_save_videos">السماح بحفظ القصص</string>
+    <string name="feat_allow_save_videos_desc">السماح بلقطات الشاشة وحفظ القصص المحمية</string>
     <string name="feat_disable_ads">Disable Advertisement</string>
     <string name="feat_disable_ads_desc">Disable Advertisement</string>
     <string name="feat_fake_premium">Fake Premium</string>

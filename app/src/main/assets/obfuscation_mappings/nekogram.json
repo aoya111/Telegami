@@ -804,6 +804,10 @@
         "lazilyAddSubItem": {
           "hint": null,
           "obfuscated": "I"
+        },
+        "addToMenu": {
+          "hint": "static Item(boolean,boolean,ViewGroup,int,...)",
+          "obfuscated": "e"
         }
       },
       "obfuscated": "o8"
@@ -1297,6 +1301,37 @@
       "hint": null,
       "methods": {},
       "obfuscated": "dze"
+    },
+    "org.telegram.ui.Stories.PeerStoriesView$StoryMenu": {
+      "methods": {
+        "populate": {
+          "hint": "void(ActionBarPopupWindowLayout)",
+          "obfuscated": "j"
+        }
+      },
+      "fields": {
+        "viewer": {
+          "hint": null,
+          "obfuscated": "L"
+        },
+        "resourcesProvider": {
+          "hint": null,
+          "obfuscated": "n"
+        }
+      },
+      "hint": null,
+      "obfuscated": "xd8"
+    },
+    "org.telegram.ui.Stories.PeerStoriesView": {
+      "methods": {
+        "saveCurrentStory": {
+          "hint": "void()",
+          "obfuscated": "e1"
+        }
+      },
+      "fields": {},
+      "hint": null,
+      "obfuscated": "org.telegram.ui.Stories.c"
     }
   }
 }
