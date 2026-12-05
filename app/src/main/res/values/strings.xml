@@ -18,9 +18,9 @@
     <string name="feat_category_misc">Misc</string>
 
     <string name="feat_hide_seen">Hide seen status</string>
-    <string name="feat_hide_seen_desc">Hide seen status for messages</string>
-    <string name="feat_hide_seen_private_chat">Private chat</string>
-    <string name="feat_hide_seen_channel">Channel</string>
+    <string name="feat_hide_seen_desc">Hide read receipts in the chat types you select</string>
+    <string name="feat_hide_seen_private_chat">Private chats</string>
+    <string name="feat_hide_seen_channel">Channels</string>
     <string name="feat_hide_story_view_status">Hide story view status</string>
     <string name="feat_hide_story_view_status_desc">Hide story view status</string>
     <string name="feat_hide_online_status">Hide online status</string>
