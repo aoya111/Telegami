@@ -75,13 +75,26 @@ class ItemOptions private constructor(
             scrimView: View,
             swipeback: Boolean = false,
             shownFromBottom: Boolean = false,
-        ): ItemOptions =
-            (Telegami.loadClass(resolver.get(OBJ_PATH)) as Class<Any>)
+        ): ItemOptions {
+            val clazz = Telegami.loadClass(resolver.get(OBJ_PATH)) as Class<Any>
+            // 13.4.x exposes a static factory instead of the old constructor.
+            val factory =
+                runCatching {
+                    clazz.resolve().firstMethod {
+                        name = resolver.getMethod(OBJ_PATH, "makeOptions")
+                        parameterCount = 3
+                    }
+                }.getOrNull()
+            if (factory != null) {
+                return ItemOptions(factory.invoke(container, resourcesProvider, scrimView)!!)
+            }
+            return clazz
                 .resolve()
                 .firstConstructor {
                     parameters(VagueType, VagueType, VagueType, Boolean::class, Boolean::class, Boolean::class)
                 }.create(container, resourcesProvider, scrimView, swipeback, shownFromBottom, false)
                 ?.let { ItemOptions(it) }
                 ?: error("instantiation failed")
+        }
     }
 }

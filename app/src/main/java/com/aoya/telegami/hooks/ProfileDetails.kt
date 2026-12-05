@@ -31,6 +31,9 @@ object ProfileDetails {
         xposed: XposedInterface,
         classLoader: ClassLoader,
     ) {
+        // Nekogram shows the account/chat ID under the status and long-press
+        // offers Copy ID itself; do not compete with its native link sheet.
+        if (Telegami.packageName == "tw.nekomimi.nekogram") return
         installShowHook(xposed, classLoader)
         installOtherProfileRowClick(xposed, classLoader)
 
@@ -41,10 +44,7 @@ object ProfileDetails {
             runCatching {
                 installUsernameRowClick(xposed, classLoader)
                 true
-            }.getOrElse {
-                Log.w("Telegami", "ProfileDetails username row hook unavailable: ${it.message}")
-                false
-            }
+            }.getOrElse { false }
 
         if (!installed) {
             installed =
@@ -80,9 +80,14 @@ object ProfileDetails {
             try {
                 if (rowIdx != null && view != null) {
                     val o = ProfileActivity(chain.thisObject!!)
-                    if (rowIdx == o.usernameRow) {
-                        copyIdFor(o)?.let { pendingCopyId.set(it) }
+                    val usernameRow = runCatching { o.usernameRow }.getOrNull()
+                    val copyId = if (rowIdx == usernameRow) copyIdFor(o) else null
+                    // The native username dialog is a custom Dialog, not ItemOptions.
+                    // Replace it for this row with our own copy menu.
+                    if (copyId != null && showFallbackCopyMenu(o, view)) {
+                        return@intercept true
                     }
+                    copyId?.let { pendingCopyId.set(it) }
                 }
             } catch (throwable: Throwable) {
                 Log.e("Telegami", "Hook callback failed before ${method.name}", throwable)
@@ -112,7 +117,8 @@ object ProfileDetails {
             try {
                 if (rowIdx != null && view != null) {
                     val o = ProfileActivity(chain.thisObject!!)
-                    if (rowIdx == o.usernameRow) {
+                    val usernameRow = runCatching { o.usernameRow }.getOrNull()
+                    if (rowIdx == usernameRow) {
                         copyIdFor(o)?.let { pendingCopyId.set(it) }
                     }
                 }
@@ -184,7 +190,6 @@ object ProfileDetails {
     ) {
         val expected = resolveUsername(o) ?: return
         val row = findUsernameRow(root, expected) ?: return
-        if (row.hasOnClickListeners()) return
         row.isClickable = true
         row.setOnClickListener { clicked ->
             if (findUsernameRow(clicked, expected) != null) {
@@ -208,8 +213,17 @@ object ProfileDetails {
         view: View,
         expected: String,
     ): View? {
-        if (view is TextView && view.text.toString() == expected) {
-            return view.parent as? View
+        // 13.4 uses SimpleTextView, which is not a TextView but exposes getText().
+        val text =
+            if (view is TextView) {
+                view.text
+            } else {
+                runCatching { view.javaClass.getMethod("getText").invoke(view) as? CharSequence }.getOrNull()
+            }
+        val value = text?.toString()
+        val bare = expected.removePrefix("@")
+        if (value == expected || value == bare || value == "t.me/$bare" || value?.endsWith("/$bare") == true) {
+            return view
         }
         if (view is ViewGroup) {
             for (index in 0 until view.childCount) {
@@ -296,8 +310,8 @@ object ProfileDetails {
                 else -> return false
             }
 
-        val contentView = o.contentView as? ViewGroup ?: return false
-        val resourcesProvider = o.resourcesProvider
+        val contentView = view.rootView as? ViewGroup ?: return false
+        val resourcesProvider = runCatching { o.resourcesProvider }.getOrNull()
         val msgCopyId = Telegami.getResource("msg_copy", "drawable") ?: 0
 
         val itemOptions = ItemOptions.makeOptions(contentView, resourcesProvider, view, false)

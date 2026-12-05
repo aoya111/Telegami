@@ -50,12 +50,25 @@ class LocaleController(
             id: Int,
             fallback: String?,
         ): String =
-            (Telegami.loadClass(resolver.get(OBJ_PATH)) as Class<Any>)
-                .resolve()
-                .firstMethod {
-                    this.name = resolver.getMethod(OBJ_PATH, "getStringWithFallback")
-                    parameters(Int::class.javaPrimitiveType!!, String::class.java)
-                }.invoke(id, fallback)!! as String
+            runCatching {
+                (Telegami.loadClass(resolver.get(OBJ_PATH)) as Class<Any>)
+                    .resolve()
+                    .firstMethod {
+                        this.name = resolver.getMethod(OBJ_PATH, "getStringWithFallback")
+                        parameters(Int::class.javaPrimitiveType!!, String::class.java)
+                    }.invoke(id, fallback)!! as String
+            }.getOrElse {
+                // A client update can rename the fallback overload; never crash
+                // the UI, use the plain lookup and the caller's fallback.
+                runCatching {
+                    (Telegami.loadClass(resolver.get(OBJ_PATH)) as Class<Any>)
+                        .resolve()
+                        .firstMethod {
+                            this.name = resolver.getMethod(OBJ_PATH, "getString")
+                            parameters(Int::class.javaPrimitiveType!!)
+                        }.invoke(id) as? String
+                }.getOrNull() ?: fallback ?: ""
+            }
     }
 
     class LocaleInfo(

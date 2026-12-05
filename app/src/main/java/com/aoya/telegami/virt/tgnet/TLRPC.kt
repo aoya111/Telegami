@@ -146,6 +146,15 @@ class TLRPC {
                 }
         }
 
+        private val fieldNoForwards by lazy {
+            instance
+                .asResolver()
+                .firstField {
+                    name = resolver.getField(objPath, "noforwards")
+                    superclass()
+                }
+        }
+
         val date: Int
             get() = fieldDate.get<Int>()!!
 
@@ -158,6 +167,10 @@ class TLRPC {
         var ttl: Int
             get() = fieldTtl.get<Int>()!!
             set(value) = fieldTtl.set(value)
+
+        var noforwards: Boolean
+            get() = fieldNoForwards.get<Boolean>()!!
+            set(value) = fieldNoForwards.set(value)
 
         val media: MessageMedia
             get() = MessageMedia(fieldMedia.get()!!)

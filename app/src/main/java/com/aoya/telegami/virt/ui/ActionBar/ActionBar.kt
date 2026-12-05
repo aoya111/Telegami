@@ -1,6 +1,7 @@
 package com.aoya.telegami.virt.ui.actionbar
 
 import android.graphics.drawable.Drawable
+import android.view.View
 import com.aoya.telegami.virt.ui.actionbar.ActionBarMenu
 import com.highcapable.kavaref.KavaRef.Companion.asResolver
 import com.aoya.telegami.core.obfuscate.ResolverManager as resolver
@@ -24,6 +25,10 @@ class ActionBar(
             fieldMenu
                 .get()
                 ?.let { ActionBarMenu(it) }
+
+    fun bringToFront() {
+        (instance as View).bringToFront()
+    }
 
     fun createMenu(): ActionBarMenu =
         ActionBarMenu(

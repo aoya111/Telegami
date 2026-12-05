@@ -24,7 +24,11 @@ object Privacy {
     private val recentReactionReads = ConcurrentHashMap<Long, Long>()
 
     fun install(xposed: XposedInterface, classLoader: ClassLoader) {
-        val classOf: (String) -> Class<*> = { classLoader.loadClass(resolver.get(it)) }
+        val classOf: (String) -> Class<*>? = { name ->
+            runCatching { classLoader.loadClass(resolver.get(name)) }
+                .onFailure { Log.w("Telegami", "Privacy class $name unavailable: ${it.message}") }
+                .getOrNull()
+        }
         val tlMessagesSetEncTypingClass = classOf("org.telegram.tgnet.TLRPC\$TL_messages_setEncryptedTyping")
         val tlMessagesSetTypingClass = classOf("org.telegram.tgnet.TLRPC\$TL_messages_setTyping")
         val tlAccountUpdateStatusClass = classOf("org.telegram.tgnet.tl.TL_account\$updateStatus")
@@ -43,15 +47,19 @@ object Privacy {
                 run before@ {
                     val o = args[0] ?: return@before
 
-                    if ((tlMessagesSetTypingClass.isInstance(o) || tlMessagesSetEncTypingClass.isInstance(o)) &&
-                        Config.isFeatureEnabled("HideTyping")
-                    ) {
+                    val isSetTyping =
+                        tlMessagesSetTypingClass?.isInstance(o) == true &&
+                            matchesClassId(o, "org.telegram.tgnet.TLRPC\$TL_messages_setTyping", 1)
+                    val isSetEncryptedTyping =
+                        tlMessagesSetEncTypingClass?.isInstance(o) == true &&
+                            matchesClassId(o, "org.telegram.tgnet.TLRPC\$TL_messages_setEncryptedTyping", 0)
+                    if ((isSetTyping || isSetEncryptedTyping) && Config.isFeatureEnabled("HideTyping")) {
                         logd("[PrivacyHook] should HideTyping")
                         result = null
                         hasResult = true
                     }
 
-                    if (tlAccountUpdateStatusClass.isInstance(o) && Config.isFeatureEnabled("HideOnlineStatus")) {
+                    if (tlAccountUpdateStatusClass?.isInstance(o) == true && Config.isFeatureEnabled("HideOnlineStatus")) {
                         logd("[PrivacyHook] should HideOnlineStatus")
                         TLAccount.UpdateStatus(o).offline = true
                     }
@@ -59,26 +67,26 @@ object Privacy {
                     val isNeko = Telegami.packageName == "tw.nekomimi.nekogram"
                     val channelRead =
                         if (isNeko) {
-                            (tlChannelsReadHistoryClass.isInstance(o) && byteField(o, "org.telegram.tgnet.TLRPC\$TL_channels_readHistory") == 2) ||
-                                (tlChannelsReadMessageContentsClass.isInstance(o) && byteField(o, "org.telegram.tgnet.TLRPC\$TL_channels_readMessageContents") == 1)
+                            (tlChannelsReadHistoryClass?.isInstance(o) == true && matchesClassId(o, "org.telegram.tgnet.TLRPC\$TL_channels_readHistory", 2)) ||
+                                (tlChannelsReadMessageContentsClass?.isInstance(o) == true && matchesClassId(o, "org.telegram.tgnet.TLRPC\$TL_channels_readMessageContents", 1))
                         } else {
-                            tlChannelsReadHistoryClass.isInstance(o) ||
-                                tlChannelsReadMessageContentsClass.isInstance(o)
+                            tlChannelsReadHistoryClass?.isInstance(o) == true ||
+                                tlChannelsReadMessageContentsClass?.isInstance(o) == true
                         }
                     val encryptedRead =
                         isNeko &&
-                            tlMessagesReadEncHistoryClass.isInstance(o) &&
-                            byteField(o, "org.telegram.tgnet.TLRPC\$TL_messages_readEncryptedHistory") == 2
+                            tlMessagesReadEncHistoryClass?.isInstance(o) == true &&
+                            matchesClassId(o, "org.telegram.tgnet.TLRPC\$TL_messages_readEncryptedHistory", 2)
                     val privateRead =
                         if (isNeko) {
-                            (tlMessagesReadHistoryClass.isInstance(o) && byteField(o, "org.telegram.tgnet.TLRPC\$TL_messages_readHistory") == 5) ||
-                                (tlMessagesReadMessageContentsClass.isInstance(o) && byteField(o, "org.telegram.tgnet.TLRPC\$TL_messages_readMessageContents") == 9) ||
+                            (tlMessagesReadHistoryClass?.isInstance(o) == true && matchesClassId(o, "org.telegram.tgnet.TLRPC\$TL_messages_readHistory", 5)) ||
+                                (tlMessagesReadMessageContentsClass?.isInstance(o) == true && matchesClassId(o, "org.telegram.tgnet.TLRPC\$TL_messages_readMessageContents", 9)) ||
                                 encryptedRead
                         } else {
-                            tlMessagesReadHistoryClass.isInstance(o) ||
-                                tlMessagesReadDiscussionClass.isInstance(o) ||
-                                tlMessagesReadMessageContentsClass.isInstance(o) ||
-                                tlMessagesReadEncHistoryClass.isInstance(o)
+                            tlMessagesReadHistoryClass?.isInstance(o) == true ||
+                                tlMessagesReadDiscussionClass?.isInstance(o) == true ||
+                                tlMessagesReadMessageContentsClass?.isInstance(o) == true ||
+                                tlMessagesReadEncHistoryClass?.isInstance(o) == true
                         }
 
                     if ((privateRead && Config.isFeatureEnabled("HideSeenPrivateChat")) ||
@@ -281,6 +289,13 @@ object Privacy {
         request: Any,
         className: String,
     ): Int? = (findField(request, resolver.classIdField(className)) as? Byte)?.toInt()
+
+    /** Direct TL classes have no class-id field; merged ones must match it. */
+    private fun matchesClassId(
+        request: Any,
+        className: String,
+        expected: Int,
+    ): Boolean = byteField(request, className)?.let { it == expected } ?: true
 
     private fun isSelfProfile(o: ProfileActivity): Boolean = o.myProfile
 }

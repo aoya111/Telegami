@@ -23,11 +23,11 @@ object HideStoryViewStatus {
         val incrementViewsClass = runCatching { classLoader.loadClass(resolver.get(INCREMENT_VIEWS_CN)) }.getOrNull()
         val readStoriesTl =
             runCatching {
-                classLoader.loadClass("org.telegram.tgnet.tl.TL_stories\$TL_stories_readStories")
+                classLoader.loadClass(resolver.get("org.telegram.tgnet.tl.TL_stories\$TL_stories_readStories"))
             }.getOrNull()
         val incrementViewsTl =
             runCatching {
-                classLoader.loadClass("org.telegram.tgnet.tl.TL_stories\$TL_stories_incrementStoryViews")
+                classLoader.loadClass(resolver.get("org.telegram.tgnet.tl.TL_stories\$TL_stories_incrementStoryViews"))
             }.getOrNull()
 
         val sendRequestInternal = classLoader.findMethod(CONNECTIONS_MANAGER_CN, "sendRequestInternal")
@@ -40,11 +40,11 @@ object HideStoryViewStatus {
                 val request = args[0]
                 if (request != null) {
                     val isReadStories =
-                        readStoriesTl?.isInstance(request) == true ||
-                            (readStoriesClass?.isInstance(request) == true && typeOf(request, READ_STORIES_CN) == 12)
+                        matches(request, readStoriesTl, "org.telegram.tgnet.tl.TL_stories\$TL_stories_readStories", 12) ||
+                            matches(request, readStoriesClass, READ_STORIES_CN, 12)
                     val isIncrementViews =
-                        incrementViewsTl?.isInstance(request) == true ||
-                            (incrementViewsClass?.isInstance(request) == true && typeOf(request, INCREMENT_VIEWS_CN) == 10)
+                        matches(request, incrementViewsTl, "org.telegram.tgnet.tl.TL_stories\$TL_stories_incrementStoryViews", 10) ||
+                            matches(request, incrementViewsClass, INCREMENT_VIEWS_CN, 10)
 
                     if (isReadStories) {
                         // The normal read path sends this with a null callback.
@@ -72,6 +72,16 @@ object HideStoryViewStatus {
             }
             chain.proceed(args.toTypedArray())
         }
+    }
+
+    private fun matches(
+        request: Any,
+        clazz: Class<*>?,
+        className: String,
+        expected: Int,
+    ): Boolean {
+        if (clazz?.isInstance(request) != true) return false
+        return typeOf(request, className)?.let { it == expected } ?: true
     }
 
     private fun typeOf(

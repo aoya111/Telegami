@@ -10,8 +10,9 @@ class MessagesController(
     private val getUserMethod by lazy { findMethod(resolver.getMethod(objPath, "getUser")) }
     private val getChatMethod by lazy { findMethod(resolver.getMethod(objPath, "getChat")) }
 
-    fun getUser(id: Long) = getUserMethod.invoke(instance, id)?.let { TLRPC.User(it) }
-    fun getChat(id: Long) = getChatMethod.invoke(instance, id)?.let { TLRPC.Chat(it) }
+    fun getUser(id: Long): TLRPC.User? = getUserMethod?.invoke(instance, id)?.let { TLRPC.User(it) }
+
+    fun getChat(id: Long): TLRPC.Chat? = getChatMethod?.invoke(instance, id)?.let { TLRPC.Chat(it) }
 
     class ReadTask(
         private val instance: Any,
@@ -25,6 +26,6 @@ class MessagesController(
             get() = (dialogIdField.get(instance) as? Long) ?: 0L
     }
 
-    private fun findMethod(name: String) =
-        instance.javaClass.methods.first { it.name == name && it.parameterCount == 1 }.apply { isAccessible = true }
+    private fun findMethod(name: String): java.lang.reflect.Method? =
+        instance.javaClass.methods.firstOrNull { it.name == name && it.parameterCount == 1 }?.apply { isAccessible = true }
 }

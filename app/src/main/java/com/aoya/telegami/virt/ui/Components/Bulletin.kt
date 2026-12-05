@@ -14,7 +14,7 @@ class Bulletin(
             .firstMethod {
                 name = resolver.getMethod(objPath, "show")
                 parameterCount = 0
-            }.invoke()!!
+            }.invoke()
 
     companion object {
         private const val OBJ_PATH = "org.telegram.ui.Components.Bulletin"

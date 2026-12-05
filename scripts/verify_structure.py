@@ -82,8 +82,7 @@ class Problem:
 FIELD_RULES = (
     FieldRule(PROFILE_ACTIVITY, "userId", "arg_with_string", "user_id", "long"),
     FieldRule(PROFILE_ACTIVITY, "chatId", "arg_with_string", "chat_id", "long"),
-    FieldRule(PROFILE_ACTIVITY, "topicId", "assigned_from_string", "topic_id", "long"),
-    FieldRule(PROFILE_ACTIVITY, "myProfile", "assigned_from_string", "my_profile", "boolean"),
+    FieldRule(PROFILE_ACTIVITY, "topicId", "mentioned_with_string", "topic_id", "long"),
     FieldRule(MESSAGE_OBJECT, "messageOwner", "unique_type", "org.telegram.tgnet.TLRPC$Message"),
 )
 
@@ -216,6 +215,9 @@ def field_candidates(
     elif rule.kind == "assigned_from_string":
         for statement in statements.get(rule.value, []):
             identifiers.update(re.findall(r"\b([A-Za-z_$][\w$]*)\s*=", statement))
+    elif rule.kind == "mentioned_with_string":
+        for statement in statements.get(rule.value, []):
+            identifiers.update(re.findall(r"\b([A-Za-z_$][\w$]*)\b", statement))
     else:
         raise ValueError(f"unknown field rule: {rule.kind}")
 

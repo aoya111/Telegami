@@ -48,6 +48,19 @@ object PreventSecretMediaDeletion {
         }.onFailure {
             Log.w("Telegami", "sendSecretMediaDelete hook unavailable: ${it.message}")
         }
+        // TTL self-destruct media is scheduled for deletion when it is viewed.
+        runCatching {
+            val schedule = classLoader.findMethod(CHAT_ACTIVITY_CN, "scheduleMessageDestruction")
+            xposed.hook(schedule).intercept { chain ->
+                if (Config.isFeatureEnabled("PreventSecretMediaDeletion")) {
+                    null
+                } else {
+                    chain.proceed(chain.args.toTypedArray())
+                }
+            }
+        }.onFailure {
+            Log.w("Telegami", "scheduleMessageDestruction hook unavailable: ${it.message}")
+        }
         // The viewer deletes single-view/TTL media through its onClose callback.
         runCatching {
             val closePhoto = classLoader.findMethod(SECRET_MEDIA_VIEWER_CN, "closePhoto", 2)
@@ -67,89 +80,64 @@ object PreventSecretMediaDeletion {
         }.onFailure {
             Log.w("Telegami", "secret-media closePhoto hook unavailable: ${it.message}")
         }
-        if (Telegami.packageName == "tw.nekomimi.nekogram") {
-            // 13.2.2 official removed MessagesStorage.emptyMessagesMedia:
-            // media is no longer emptied separately from the message row, so
-            // only the Nekogram inlined lambda needs the extra hook.
-            installEmptyMediaLambdaHook(xposed, classLoader)
-            // Nekogram 13.2.2 inlines openMedia into q.s0(ChatMessageCell, float, float).
-            // The host class/method lives in nekogram.json as a virtual entry.
-            val openMedia =
-                classLoader.findMethod("org.telegram.ui.SecretMediaViewer\$openMediaInline", "openMedia", 3)
-            xposed.hook(openMedia).intercept { chain ->
-                val result = chain.proceed(chain.args.toTypedArray())
-                try {
-                    if (!Config.isFeatureEnabled("PreventSecretMediaDeletion")) return@intercept result
-                    val viewerClass = classLoader.loadClass(resolver.get(SECRET_MEDIA_VIEWER_CN))
-                    val field =
-                        viewerClass
-                            .getDeclaredField(resolver.getField(SECRET_MEDIA_VIEWER_CN, "activeViewer"))
-                            .apply { isAccessible = true }
-                    val viewer = field.get(null)?.let(::SecretMediaViewer) ?: return@intercept result
-                    val msgObj = viewer.currentMessageObject ?: return@intercept result
+        installEmptyMediaHook(xposed, classLoader)
+
+        // 13.x keeps openMedia on SecretMediaViewer for every client; older
+        // Nekogram inlined it into a synthetic class.
+        val openMedia =
+            runCatching { classLoader.findMethod(SECRET_MEDIA_VIEWER_CN, "openMedia") }
+                .getOrElse {
+                    classLoader.findMethod("org.telegram.ui.SecretMediaViewer\$openMediaInline", "openMedia", 3)
+                }
+        xposed.hook(openMedia).intercept { chain ->
+            val result = chain.proceed(chain.args.toTypedArray())
+            try {
+                if (!Config.isFeatureEnabled("PreventSecretMediaDeletion")) return@intercept result
+                val viewer = chain.thisObject?.let(::SecretMediaViewer) ?: return@intercept result
+                val msgObj = chain.args.firstOrNull()?.let(::MessageObject) ?: return@intercept result
+                val owner = msgObj.messageOwner
+                // isSecretMedia() ignores long self-destruct timers, so also accept
+                // any message that carries a TTL.
+                val mediaTtl = runCatching { owner.media.ttl }.getOrDefault(0)
+                if (msgObj.isSecretMedia() || owner.ttl > 0 || mediaTtl > 0) {
+                    addDownloadItem(viewer, msgObj)
+                    // Cancel the close-time TTL deletion.
                     if (msgObj.isSecretMedia()) {
-                        addDownloadItem(viewer, msgObj)
-                        // Let the read receipt go out, but cancel the TTL-based
-                        // deletion so the media stays after closing.
-                        val owner = msgObj.messageOwner
                         val ttl = owner.ttl
                         if (ttl in 1 until Int.MAX_VALUE) {
                             owner.ttl = Int.MAX_VALUE
                         }
                     }
-                } catch (throwable: Throwable) {
-                    Log.e("Telegami", "Failed to add secret-media download item", throwable)
                 }
-                result
+            } catch (throwable: Throwable) {
+                Log.e("Telegami", "Failed to add secret-media download item", throwable)
             }
-        } else if (Telegami.packageName == "org.telegram.messenger") {
-            // Telegram 13.x keeps openMedia on SecretMediaViewer. Telegram
-            // 12.10.3 inlined it into ao.t0, so fall back to that.
-            val openMedia =
-                runCatching { classLoader.findMethod(SECRET_MEDIA_VIEWER_CN, "openMedia") }
-                    .getOrElse { classLoader.findMethod("org.telegram.ui.ao", "t0") }
-            xposed.hook(openMedia).intercept { chain ->
-                val result = chain.proceed(chain.args.toTypedArray())
-                try {
-                    if (!Config.isFeatureEnabled("PreventSecretMediaDeletion")) return@intercept result
-                    val viewerClass = classLoader.loadClass(resolver.get(SECRET_MEDIA_VIEWER_CN))
-                    val field =
-                        viewerClass
-                            .getDeclaredField(resolver.getField(SECRET_MEDIA_VIEWER_CN, "activeViewer"))
-                            .apply { isAccessible = true }
-                    val viewer = field.get(null)?.let(::SecretMediaViewer) ?: return@intercept result
-                    val msgObj = viewer.currentMessageObject ?: return@intercept result
-                    if (msgObj.isSecretMedia()) {
-                        addDownloadItem(viewer, msgObj)
-                        // 13.x schedules destruction when the viewer closes;
-                        // MAX_VALUE makes that close path use the non-deleting
-                        // branch, matching the Nekogram openMedia handling.
-                        val owner = msgObj.messageOwner
-                        val ttl = owner.ttl
-                        if (ttl in 1 until Int.MAX_VALUE) {
-                            owner.ttl = Int.MAX_VALUE
-                        }
-                    }
-                } catch (throwable: Throwable) {
-                    Log.e("Telegami", "Failed to add secret-media download item", throwable)
-                }
-                result
-            }
-        } else {
-            val openMedia = classLoader.findMethod(SECRET_MEDIA_VIEWER_CN, "openMedia")
-            xposed.hook(openMedia).intercept { chain ->
-                val result = chain.proceed(chain.args.toTypedArray())
-                try {
-                    if (!Config.isFeatureEnabled("PreventSecretMediaDeletion")) return@intercept result
-                    val viewer = chain.thisObject?.let(::SecretMediaViewer) ?: return@intercept result
-                    val msgObj = chain.args.firstOrNull()?.let(::MessageObject) ?: return@intercept result
-                    if (msgObj.isSecretMedia()) addDownloadItem(viewer, msgObj)
-                } catch (throwable: Throwable) {
-                    Log.e("Telegami", "Failed to add secret-media download item", throwable)
-                }
-                result
-            }
+            result
         }
+    }
+
+    private fun installEmptyMediaHook(
+        xposed: XposedInterface,
+        classLoader: ClassLoader,
+    ) {
+        val installed =
+            runCatching {
+                val method = classLoader.findMethod("org.telegram.messenger.MessagesStorage", "emptyMessagesMedia")
+                xposed.hook(method).intercept { chain ->
+                    if (!Config.isFeatureEnabled("PreventSecretMediaDeletion")) {
+                        return@intercept chain.proceed(chain.args.toTypedArray())
+                    }
+                    val dialogId = chain.args.getOrNull(0) as? Long
+                    val ids =
+                        (chain.args.getOrNull(1) as? ArrayList<*>)?.filterIsInstance<Int>() ?: emptyList()
+                    if (dialogId != null && ids.isNotEmpty() && !Globals.handleDeletedMessages(dialogId, ids)) {
+                        return@intercept null
+                    }
+                    chain.proceed(chain.args.toTypedArray())
+                }
+                true
+            }.getOrDefault(false)
+        if (!installed) installEmptyMediaLambdaHook(xposed, classLoader)
     }
 
     /**
@@ -218,6 +206,8 @@ object PreventSecretMediaDeletion {
         // 13.2.2 uses id 1 for the native edit action, so a dedicated id is
         // required to avoid hijacking an existing button.
         val downloadItem = (menu.getItem(GALLERY_MENU_ID) ?: menu.addItem(GALLERY_MENU_ID, gallery)) as FrameLayout
+        // 13.4.x draws a full-screen sibling above the bar, which eats its taps.
+        runCatching { viewer.actionBar.bringToFront() }
         downloadItem.setOnClickListener(
             View.OnClickListener {
                 confirmSave(viewer, file)
@@ -261,7 +251,23 @@ object PreventSecretMediaDeletion {
     ) {
         val objPath = "org.telegram.ui.ActionBar.AlertDialog\$Builder"
         val builderClass = Telegami.loadClass(resolver.get(objPath))
-        val builder = builderClass.getConstructor(android.content.Context::class.java).newInstance(activity)
+        // 13.4.x builders take (int, ResourcesProvider, Context); older ones only Context.
+        val constructor =
+            builderClass.declaredConstructors.firstOrNull {
+                it.parameterTypes.lastOrNull() == android.content.Context::class.java
+            } ?: return
+        val args =
+            constructor.parameterTypes
+                .map { type ->
+                    when {
+                        android.content.Context::class.java.isAssignableFrom(type) -> activity
+                        type == Int::class.javaPrimitiveType -> 0
+                        type == Boolean::class.javaPrimitiveType -> false
+                        type == Float::class.javaPrimitiveType -> 0f
+                        else -> null
+                    }
+                }.toTypedArray()
+        val builder = constructor.newInstance(*args)
         builderClass
             .getMethod(resolver.getMethod(objPath, "setMessage"), CharSequence::class.java)
             .invoke(builder, message)
@@ -307,10 +313,15 @@ object PreventSecretMediaDeletion {
                     null,
                 ) {
                     decryptedFile.delete()
-                    runCatching {
-                        BulletinFactory
-                            .createSaveToGalleryBulletin(viewer.containerView, viewer.isVideo, null)
-                            .show()
+                    // The save callback runs off the UI thread; views must be touched on main.
+                    Telegami.runOnMainThread {
+                        runCatching {
+                            BulletinFactory
+                                .createSaveToGalleryBulletin(viewer.containerView, viewer.isVideo, null)
+                                .show()
+                        }.onFailure {
+                            Log.w("Telegami", "Failed to show save bulletin", it)
+                        }
                     }
                 }
             }.onFailure {
