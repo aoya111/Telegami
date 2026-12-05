@@ -13,8 +13,8 @@
           "obfuscated": "M"
         },
         "addToClipboard": {
-          "hint": "static boolean(CharSequence)",
-          "obfuscated": "L1"
+          "hint": "static boolean(CharSequence) sets the clipboard",
+          "obfuscated": "g"
         }
       },
       "obfuscated": "hl"
@@ -498,6 +498,10 @@
         "usernameRow": {
           "hint": "row index of the username row (guard before usernameRowClick)",
           "obfuscated": "M3"
+        },
+        "headerCollapse": {
+          "hint": "header collapse progress, 0 compact .. 1 expanded",
+          "obfuscated": "V1"
         }
       },
       "hint": null,

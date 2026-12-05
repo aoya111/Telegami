@@ -1,5 +1,6 @@
 package com.aoya.telegami.virt.ui
 
+import android.view.View
 import com.aoya.telegami.virt.ui.actionbar.BaseFragment
 import com.aoya.telegami.virt.ui.actionbar.SimpleTextView
 import com.aoya.telegami.Telegami
@@ -26,6 +27,9 @@ class ProfileActivity(
     val usernameRow: Int
         get() = instance.asResolver().firstField { name = resolver.getField(objPath, "usernameRow") }.get<Int>()!!
 
+    val headerCollapse: Float
+        get() = instance.asResolver().firstField { name = resolver.getField(objPath, "headerCollapse") }.get<Float>()!!
+
     val contentView: Any?
         get() =
             if (Telegami.packageName == "org.telegram.messenger") {
@@ -47,6 +51,20 @@ class ProfileActivity(
             } else {
                 instance.asResolver().firstField { name = resolver.getField(objPath, "resourcesProvider") }.get()
             }
+
+    fun statusView(): View? {
+        val field =
+            instance
+                .asResolver()
+                .firstField {
+                    name = resolver.getField(objPath, "onlineTextView")
+                }.get()
+        return when (field) {
+            is Array<*> -> field.getOrNull(1) as? View
+            is View -> field
+            else -> null
+        }
+    }
 
     fun setStatusText(text: String) {
         val field =

@@ -1,6 +1,7 @@
 package com.aoya.telegami.virt.ui.actionbar
 
 import android.content.Context
+import android.view.View
 import com.aoya.telegami.virt.messenger.MessagesController
 import com.aoya.telegami.virt.messenger.UserConfig
 import com.highcapable.kavaref.KavaRef.Companion.asResolver
@@ -10,6 +11,18 @@ open class BaseFragment(
     protected val instance: Any,
 ) {
     private val objPath = "org.telegram.ui.ActionBar.BaseFragment"
+
+    fun getActionBarView(): View? {
+        var clazz: Class<*>? = instance.javaClass
+        while (clazz != null) {
+            try {
+                return clazz.getDeclaredField("actionBar").apply { isAccessible = true }.get(instance) as? View
+            } catch (_: NoSuchFieldException) {
+                clazz = clazz.superclass
+            }
+        }
+        return null
+    }
 
     fun getContext() =
         instance
