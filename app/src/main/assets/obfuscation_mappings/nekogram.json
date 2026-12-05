@@ -395,6 +395,10 @@
         "setCurrentUser": {
           "hint": null,
           "obfuscated": "w"
+        },
+        "getInstance": {
+          "hint": "static UserConfig(int)",
+          "obfuscated": "h"
         }
       },
       "obfuscated": "xze"
@@ -1275,7 +1279,16 @@
       "obfuscated": "org.telegram.ui.SecretMediaViewer$openMediaInline"
     },
     "org.telegram.ui.Stories.PeerStoriesView$StoryItemHolder": {
-      "fields": {},
+      "fields": {
+        "storyItem": {
+          "hint": null,
+          "obfuscated": "a"
+        },
+        "secondaryStory": {
+          "hint": null,
+          "obfuscated": "b"
+        }
+      },
       "hint": "https://t.me/%1",
       "methods": {
         "allowScreenshots": {
@@ -1329,9 +1342,35 @@
           "obfuscated": "e1"
         }
       },
-      "fields": {},
+      "fields": {
+        "currentAccount": {
+          "hint": null,
+          "obfuscated": "v2"
+        },
+        "storyHolder": {
+          "hint": null,
+          "obfuscated": "H1"
+        }
+      },
       "hint": null,
       "obfuscated": "org.telegram.ui.Stories.c"
+    },
+    "org.telegram.tgnet.tl.TL_stories$StoryItem": {
+      "methods": {},
+      "fields": {
+        "dialogId": {
+          "hint": null,
+          "obfuscated": "B"
+        }
+      },
+      "hint": null,
+      "obfuscated": "lsd"
+    },
+    "org.telegram.tgnet.tl.TL_stories$TL_storyItemSkipped": {
+      "methods": {},
+      "fields": {},
+      "hint": null,
+      "obfuscated": "mud"
     }
   }
 }

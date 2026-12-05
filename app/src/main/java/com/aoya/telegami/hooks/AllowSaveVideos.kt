@@ -15,7 +15,11 @@ object AllowSaveVideos {
     const val STORY_MENU_CN = "org.telegram.ui.Stories.PeerStoriesView\$StoryMenu"
     const val STORIES_VIEW_CN = "org.telegram.ui.Stories.PeerStoriesView"
     const val ACTION_MENU_ITEM_CN = "org.telegram.ui.ActionBar.ActionBarMenuItem"
+    const val USER_CONFIG_CN = "org.telegram.messenger.UserConfig"
+    const val STORY_ITEM_CN = "org.telegram.tgnet.tl.TL_stories\$StoryItem"
+    const val SKIPPED_STORY_CN = "org.telegram.tgnet.tl.TL_stories\$TL_storyItemSkipped"
     private const val SAVE_ITEM_TAG = "telegami_story_save"
+    private val SUPPORTED_PACKAGES = setOf("org.telegram.messenger", "tw.nekomimi.nekogram")
 
     fun install(
         xposed: XposedInterface,
@@ -33,12 +37,13 @@ object AllowSaveVideos {
 
     /**
      * The native "save image" item is only added for the story owner. Append
-     * the same action for every story, reusing Telegram's own save path.
+     * the same action for every other story, reusing the native save path.
      */
     private fun installStorySaveAction(
         xposed: XposedInterface,
         classLoader: ClassLoader,
     ) {
+        if (Telegami.packageName !in SUPPORTED_PACKAGES) return
         runCatching {
             val method = classLoader.findMethod(STORY_MENU_CN, "populate", 1)
             xposed.hook(method).intercept { chain ->
@@ -68,6 +73,7 @@ object AllowSaveVideos {
         val viewerName = resolver.getField(STORY_MENU_CN, "viewer")
         val providerName = resolver.getField(STORY_MENU_CN, "resourcesProvider")
         val viewer = field(menuClass, menu, viewerName) ?: return
+        if (!isSavableStory(viewer) || isOwnStory(viewer)) return
         val provider = runCatching { field(menuClass, menu, providerName) }.getOrNull()
         val itemClass = Telegami.loadClass(resolver.get(ACTION_MENU_ITEM_CN))
         val addName = resolver.getMethod(ACTION_MENU_ITEM_CN, "addToMenu")
@@ -78,6 +84,10 @@ object AllowSaveVideos {
                     (it.parameterCount == 7 || it.parameterCount == 8)
             } ?: return
         val icon = Telegami.getResource("msg_gallery", "drawable")
+        if (icon == 0) {
+            Log.w("Telegami", "story save icon unavailable")
+            return
+        }
         val text =
             LocaleController.getString(
                 Telegami.getResource("SaveToGallery", "string"),
@@ -101,6 +111,49 @@ object AllowSaveVideos {
             }
         }
     }
+
+    private fun isSavableStory(viewer: Any): Boolean {
+        val holder = storyHolder(viewer) ?: return false
+        val story = field(holder.javaClass, holder, resolver.getField(STORY_ITEM_HOLDER_CN, "storyItem"))
+        val secondary =
+            field(holder.javaClass, holder, resolver.getField(STORY_ITEM_HOLDER_CN, "secondaryStory"))
+        if (story == null && secondary == null) return false
+        if (story != null) {
+            val skipped = runCatching { Telegami.loadClass(resolver.get(SKIPPED_STORY_CN)) }.getOrNull()
+            if (skipped != null && skipped.isInstance(story)) return false
+        }
+        return true
+    }
+
+    private fun isOwnStory(viewer: Any): Boolean {
+        val account =
+            field(viewer.javaClass, viewer, resolver.getField(STORIES_VIEW_CN, "currentAccount"))
+                as? Int ?: return false
+        val holder = storyHolder(viewer) ?: return false
+        val story =
+            field(holder.javaClass, holder, resolver.getField(STORY_ITEM_HOLDER_CN, "storyItem"))
+                ?: return false
+        val dialogField = resolver.getField(STORY_ITEM_CN, "dialogId")
+        val dialogId = runCatching { story.javaClass.getField(dialogField).getLong(story) }.getOrDefault(0L)
+        if (dialogId == 0L) return false
+        val userId =
+            runCatching {
+                val config = Telegami.loadClass(resolver.get(USER_CONFIG_CN))
+                val instance =
+                    config
+                        .getMethod(
+                            resolver.getMethod(USER_CONFIG_CN, "getInstance"),
+                            Int::class.javaPrimitiveType,
+                        ).invoke(null, account)
+                instance.javaClass
+                    .getMethod(resolver.getMethod(USER_CONFIG_CN, "getClientUserId"))
+                    .invoke(instance) as? Long
+            }.getOrNull() ?: return false
+        return dialogId == userId
+    }
+
+    private fun storyHolder(viewer: Any): Any? =
+        field(viewer.javaClass, viewer, resolver.getField(STORIES_VIEW_CN, "storyHolder"))
 
     private fun field(
         clazz: Class<*>,

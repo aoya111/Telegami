@@ -582,7 +582,16 @@
       "obfuscated": "org.telegram.ui.SecretMediaViewer"
     },
     "org.telegram.ui.Stories.PeerStoriesView$StoryItemHolder": {
-      "fields": {},
+      "fields": {
+        "storyItem": {
+          "hint": null,
+          "obfuscated": "a"
+        },
+        "secondaryStory": {
+          "hint": null,
+          "obfuscated": "b"
+        }
+      },
       "hint": "stories item holder; allowScreenshots() checks StoryItem.noforwards",
       "methods": {
         "allowScreenshots": {
@@ -621,7 +630,16 @@
           "obfuscated": "O0"
         }
       },
-      "fields": {},
+      "fields": {
+        "currentAccount": {
+          "hint": null,
+          "obfuscated": "w2"
+        },
+        "storyHolder": {
+          "hint": null,
+          "obfuscated": "I1"
+        }
+      },
       "hint": null,
       "obfuscated": "b28"
     },
