@@ -13,10 +13,10 @@
     "name": "Nekogram",
     "package_name": "tw.nekomimi.nekogram",
     "current_version": "13.4.1",
-    "latest_version": "13.4.1",
-    "latest_version_url": "https://github.com/Nekogram/Nekogram/releases/tag/v13.4.1",
+    "latest_version": "13.4.4",
+    "latest_version_url": "https://github.com/Nekogram/Nekogram/releases/tag/v13.4.4",
     "source": "github",
-    "update_available": false,
-    "last_checked": "2026-12-05T11:41:16.722260+00:00"
+    "update_available": true,
+    "last_checked": "2026-12-07T07:28:20.409369+00:00"
   }
 }
