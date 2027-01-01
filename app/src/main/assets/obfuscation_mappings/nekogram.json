@@ -1,9 +1,9 @@
 {
   "variant": "nekogram",
   "package_name": "tw.nekomimi.nekogram",
-  "version": "13.4.1",
-  "version_code": 73820,
-  "updated": "2026-12-05",
+  "version": "13.4.6",
+  "version_code": 7421,
+  "updated": "2027-01-01",
   "mappings": {
     "org.telegram.SQLite.SQLiteCursor": {
       "fields": {},
@@ -52,47 +52,13 @@
           "obfuscated": "M"
         }
       },
-      "obfuscated": "pm"
-    },
-    "org.telegram.messenger.ApplicationLoaderImpl": {
-      "fields": {},
-      "hint": null,
-      "methods": {
-        "isCustomUpdate": {
-          "hint": null,
-          "obfuscated": "isCustomUpdate"
-        },
-        "showUpdateAppPopup": {
-          "hint": null,
-          "obfuscated": "showUpdateAppPopup"
-        }
-      },
-      "obfuscated": "org.telegram.messenger.ApplicationLoaderImpl"
-    },
-    "org.telegram.messenger.ChatObject": {
-      "fields": {},
-      "hint": null,
-      "methods": {
-        "getPublicUsername": {
-          "hint": null,
-          "obfuscated": "getPublicUsername"
-        },
-        "isPublic": {
-          "hint": null,
-          "obfuscated": "isPublic"
-        }
-      },
-      "obfuscated": "org.telegram.messenger.ChatObject"
+      "obfuscated": "dn"
     },
     "org.telegram.messenger.FileLoadOperation": {
       "fields": {
         "downloadChunkSizeBig": {
           "hint": null,
           "obfuscated": "n"
-        },
-        "downloadChunkSizeBigcolor": {
-          "hint": null,
-          "obfuscated": "downloadChunkSizeBigcolor"
         },
         "maxCdnParts": {
           "hint": null,
@@ -114,7 +80,7 @@
           "obfuscated": "s"
         }
       },
-      "obfuscated": "t64"
+      "obfuscated": "s84"
     },
     "org.telegram.messenger.FileLoader": {
       "fields": {},
@@ -128,16 +94,12 @@
           "hint": null,
           "obfuscated": "H"
         },
-        "getInternalCacheDir": {
-          "hint": null,
-          "obfuscated": "getInternalCacheDir"
-        },
         "getPathToMessage": {
           "hint": null,
           "obfuscated": "N"
         }
       },
-      "obfuscated": "j74"
+      "obfuscated": "i94"
     },
     "org.telegram.messenger.ImageReceiver": {
       "fields": {},
@@ -175,7 +137,7 @@
           "obfuscated": "N0"
         }
       },
-      "obfuscated": "re6"
+      "obfuscated": "dh6"
     },
     "org.telegram.messenger.LocaleController$LocaleInfo": {
       "fields": {
@@ -186,7 +148,7 @@
       },
       "hint": null,
       "methods": {},
-      "obfuscated": "pe6"
+      "obfuscated": "ah6"
     },
     "org.telegram.messenger.MediaController": {
       "fields": {},
@@ -194,7 +156,7 @@
       "methods": {
         "saveFile": {
           "hint": "public static void saveFile(String, Context, int, String, String, Utilities.Callback, boolean)",
-          "obfuscated": "f0"
+          "obfuscated": "g0"
         }
       },
       "obfuscated": "org.telegram.messenger.MediaController"
@@ -214,24 +176,24 @@
         },
         "getId": {
           "hint": null,
-          "obfuscated": "e1"
+          "obfuscated": "f1"
         },
         "getMedia": {
           "hint": null,
-          "obfuscated": "m1"
+          "obfuscated": "n1"
         },
         "isSecretMedia": {
           "hint": null,
-          "obfuscated": "i4"
+          "obfuscated": "j4"
         }
       },
-      "obfuscated": "w77"
+      "obfuscated": "ia7"
     },
     "org.telegram.messenger.MessagesController": {
       "fields": {
         "channelsPts": {
           "hint": null,
-          "obfuscated": "Y0"
+          "obfuscated": "a1"
         }
       },
       "hint": null,
@@ -268,10 +230,6 @@
           "hint": null,
           "obfuscated": "m2"
         },
-        "isChatNoForwardsById": {
-          "hint": null,
-          "obfuscated": "isChatNoForwardsById"
-        },
         "markDialogAsRead": {
           "hint": "void (long dialogId, int maxId, int count, int pts, boolean wasRead, long topicId, int beforeCount, boolean readNow, int type)",
           "obfuscated": "q3"
@@ -286,10 +244,10 @@
         },
         "removePromoDialog": {
           "hint": null,
-          "obfuscated": "s4"
+          "obfuscated": "t4"
         }
       },
-      "obfuscated": "lg7"
+      "obfuscated": "wi7"
     },
     "org.telegram.messenger.MessagesController$ReadTask": {
       "fields": {
@@ -300,7 +258,7 @@
       },
       "hint": null,
       "methods": {},
-      "obfuscated": "eg7"
+      "obfuscated": "oi7"
     },
     "org.telegram.messenger.MessagesStorage": {
       "fields": {
@@ -317,7 +275,7 @@
       "methods": {
         "emptyMessagesMedia": {
           "hint": null,
-          "obfuscated": "S0"
+          "obfuscated": "T0"
         },
         "getChannelPtsSync": {
           "hint": null,
@@ -325,29 +283,10 @@
         },
         "markMessagesAsDeletedInternal": {
           "hint": null,
-          "obfuscated": "O0"
+          "obfuscated": "P0"
         }
       },
-      "obfuscated": "jj7"
-    },
-    "org.telegram.messenger.MessagesStorage$emptyMediaLambda": {
-      "fields": {
-        "dialogId": {
-          "hint": null,
-          "obfuscated": "dialogId"
-        },
-        "ids": {
-          "hint": null,
-          "obfuscated": "ids"
-        },
-        "type": {
-          "hint": null,
-          "obfuscated": "type"
-        }
-      },
-      "hint": null,
-      "methods": {},
-      "obfuscated": "org.telegram.messenger.MessagesStorage$emptyMediaLambda"
+      "obfuscated": "ul7"
     },
     "org.telegram.messenger.NotificationCenter": {
       "fields": {},
@@ -358,7 +297,7 @@
           "obfuscated": "k"
         }
       },
-      "obfuscated": "hv7"
+      "obfuscated": "sy7"
     },
     "org.telegram.messenger.NotificationsController": {
       "fields": {},
@@ -369,7 +308,7 @@
           "obfuscated": "N"
         }
       },
-      "obfuscated": "ex7"
+      "obfuscated": "p08"
     },
     "org.telegram.messenger.UserConfig": {
       "fields": {
@@ -388,6 +327,10 @@
           "hint": null,
           "obfuscated": "f"
         },
+        "getInstance": {
+          "hint": "static UserConfig(int)",
+          "obfuscated": "h"
+        },
         "isPremium": {
           "hint": null,
           "obfuscated": "q"
@@ -395,24 +338,9 @@
         "setCurrentUser": {
           "hint": null,
           "obfuscated": "w"
-        },
-        "getInstance": {
-          "hint": "static UserConfig(int)",
-          "obfuscated": "h"
         }
       },
-      "obfuscated": "xze"
-    },
-    "org.telegram.messenger.UserObject": {
-      "fields": {},
-      "hint": null,
-      "methods": {
-        "getPublicUsername": {
-          "hint": null,
-          "obfuscated": "getPublicUsername"
-        }
-      },
-      "obfuscated": "org.telegram.messenger.UserObject"
+      "obfuscated": "k4f"
     },
     "org.telegram.messenger.Utilities$Callback": {
       "fields": {},
@@ -423,35 +351,13 @@
           "obfuscated": "a"
         }
       },
-      "obfuscated": "w1f"
+      "obfuscated": "j6f"
     },
     "org.telegram.messenger.secretmedia.EncryptedFileInputStream": {
       "fields": {},
       "hint": null,
       "methods": {},
-      "obfuscated": "lx3"
-    },
-    "org.telegram.messenger.stories.IncrementStoryViewsRequest": {
-      "fields": {
-        "$r8$classId": {
-          "hint": "R8 merged-class discriminator",
-          "obfuscated": "$r8$classId"
-        }
-      },
-      "hint": null,
-      "methods": {},
-      "obfuscated": "org.telegram.messenger.stories.IncrementStoryViewsRequest"
-    },
-    "org.telegram.messenger.stories.ReadStoriesRequest": {
-      "fields": {
-        "$r8$classId": {
-          "hint": "R8 merged-class discriminator",
-          "obfuscated": "$r8$classId"
-        }
-      },
-      "hint": null,
-      "methods": {},
-      "obfuscated": "org.telegram.messenger.stories.ReadStoriesRequest"
+      "obfuscated": "zy3"
     },
     "org.telegram.messenger.time.FastDateFormat": {
       "fields": {},
@@ -462,7 +368,7 @@
           "obfuscated": "a"
         }
       },
-      "obfuscated": "x24"
+      "obfuscated": "l44"
     },
     "org.telegram.tgnet.ConnectionsManager": {
       "fields": {},
@@ -484,7 +390,7 @@
           "obfuscated": "a"
         }
       },
-      "obfuscated": "yg9"
+      "obfuscated": "qk9"
     },
     "org.telegram.tgnet.TLRPC$Chat": {
       "fields": {
@@ -507,7 +413,7 @@
       },
       "hint": null,
       "methods": {},
-      "obfuscated": "ohb"
+      "obfuscated": "jlb"
     },
     "org.telegram.tgnet.TLRPC$InputChannel": {
       "fields": {
@@ -518,7 +424,7 @@
       },
       "hint": null,
       "methods": {},
-      "obfuscated": "vib"
+      "obfuscated": "qmb"
     },
     "org.telegram.tgnet.TLRPC$Message": {
       "fields": {
@@ -549,22 +455,18 @@
       },
       "hint": null,
       "methods": {},
-      "obfuscated": "ojb"
+      "obfuscated": "jnb"
     },
     "org.telegram.tgnet.TLRPC$MessageMedia": {
       "fields": {
-        "media": {
-          "hint": null,
-          "obfuscated": "media"
-        },
         "ttl": {
           "hint": null,
-          "obfuscated": "ttl"
+          "obfuscated": "G"
         }
       },
       "hint": null,
       "methods": {},
-      "obfuscated": "sjb"
+      "obfuscated": "nnb"
     },
     "org.telegram.tgnet.TLRPC$PeerColor": {
       "fields": {
@@ -583,52 +485,35 @@
       },
       "hint": null,
       "methods": {},
-      "obfuscated": "dkb"
+      "obfuscated": "ynb"
     },
     "org.telegram.tgnet.TLRPC$TL_boolTrue": {
-      "fields": {
-        "pts": {
-          "hint": null,
-          "obfuscated": "pts"
-        },
-        "pts_count": {
-          "hint": null,
-          "obfuscated": "pts_count"
-        }
-      },
+      "fields": {},
       "hint": null,
       "methods": {},
-      "obfuscated": "znb"
+      "obfuscated": "urb"
     },
     "org.telegram.tgnet.TLRPC$TL_channels_readHistory": {
       "fields": {
         "$r8$classId": {
           "hint": "R8 merged-class discriminator",
           "obfuscated": "$r8$classId"
-        },
-        "channel": {
-          "hint": null,
-          "obfuscated": "channel"
         }
       },
       "hint": null,
       "methods": {},
-      "obfuscated": "wsb"
+      "obfuscated": "rwb"
     },
     "org.telegram.tgnet.TLRPC$TL_channels_readMessageContents": {
       "fields": {
         "$r8$classId": {
           "hint": "R8 merged-class discriminator",
           "obfuscated": "$r8$classId"
-        },
-        "channel": {
-          "hint": null,
-          "obfuscated": "channel"
         }
       },
       "hint": null,
       "methods": {},
-      "obfuscated": "atb"
+      "obfuscated": "vwb"
     },
     "org.telegram.tgnet.TLRPC$TL_messages_affectedMessages": {
       "fields": {
@@ -643,13 +528,13 @@
       },
       "hint": null,
       "methods": {},
-      "obfuscated": "wic"
+      "obfuscated": "rmc"
     },
     "org.telegram.tgnet.TLRPC$TL_messages_readDiscussion": {
       "fields": {},
       "hint": null,
       "methods": {},
-      "obfuscated": "tmc"
+      "obfuscated": "oqc"
     },
     "org.telegram.tgnet.TLRPC$TL_messages_readEncryptedHistory": {
       "fields": {
@@ -660,7 +545,7 @@
       },
       "hint": null,
       "methods": {},
-      "obfuscated": "q67"
+      "obfuscated": "b97"
     },
     "org.telegram.tgnet.TLRPC$TL_messages_readHistory": {
       "fields": {
@@ -671,7 +556,7 @@
       },
       "hint": null,
       "methods": {},
-      "obfuscated": "dyb"
+      "obfuscated": "y1c"
     },
     "org.telegram.tgnet.TLRPC$TL_messages_readMessageContents": {
       "fields": {
@@ -682,25 +567,25 @@
       },
       "hint": null,
       "methods": {},
-      "obfuscated": "xsb"
+      "obfuscated": "swb"
     },
     "org.telegram.tgnet.TLRPC$TL_messages_setEncryptedTyping": {
       "fields": {},
       "hint": null,
       "methods": {},
-      "obfuscated": "ypc"
+      "obfuscated": "utc"
     },
     "org.telegram.tgnet.TLRPC$TL_messages_setTyping": {
       "fields": {},
       "hint": null,
       "methods": {},
-      "obfuscated": "ync"
+      "obfuscated": "vrc"
     },
     "org.telegram.tgnet.TLRPC$TL_peerColor": {
       "fields": {},
       "hint": null,
       "methods": {},
-      "obfuscated": "ssc"
+      "obfuscated": "owc"
     },
     "org.telegram.tgnet.TLRPC$User": {
       "fields": {
@@ -735,7 +620,7 @@
       },
       "hint": null,
       "methods": {},
-      "obfuscated": "h5d"
+      "obfuscated": "d9d"
     },
     "org.telegram.tgnet.tl.TL_account": {
       "fields": {},
@@ -752,19 +637,36 @@
       },
       "hint": null,
       "methods": {},
-      "obfuscated": "vbd"
+      "obfuscated": "xfd"
+    },
+    "org.telegram.tgnet.tl.TL_stories$StoryItem": {
+      "fields": {
+        "dialogId": {
+          "hint": null,
+          "obfuscated": "B"
+        }
+      },
+      "hint": null,
+      "methods": {},
+      "obfuscated": "rwd"
     },
     "org.telegram.tgnet.tl.TL_stories$TL_stories_incrementStoryViews": {
       "fields": {},
       "hint": null,
       "methods": {},
-      "obfuscated": "n1c"
+      "obfuscated": "i5c"
     },
     "org.telegram.tgnet.tl.TL_stories$TL_stories_readStories": {
       "fields": {},
       "hint": null,
       "methods": {},
-      "obfuscated": "dyb"
+      "obfuscated": "y1c"
+    },
+    "org.telegram.tgnet.tl.TL_stories$TL_storyItemSkipped": {
+      "fields": {},
+      "hint": null,
+      "methods": {},
+      "obfuscated": "uyd"
     },
     "org.telegram.ui.ActionBar.ActionBar": {
       "fields": {
@@ -777,10 +679,10 @@
       "methods": {
         "createMenu": {
           "hint": "public final u6 m()",
-          "obfuscated": "H"
+          "obfuscated": "M"
         }
       },
-      "obfuscated": "b7"
+      "obfuscated": "c7"
     },
     "org.telegram.ui.ActionBar.ActionBarMenu": {
       "fields": {},
@@ -795,57 +697,24 @@
           "obfuscated": "j"
         }
       },
-      "obfuscated": "q7"
+      "obfuscated": "r7"
     },
     "org.telegram.ui.ActionBar.ActionBarMenuItem": {
       "fields": {},
       "hint": "extends FrameLayout",
       "methods": {
-        "lazilyAddColoredGap": {
-          "hint": null,
-          "obfuscated": "lazilyAddColoredGap"
-        },
-        "lazilyAddSubItem": {
-          "hint": null,
-          "obfuscated": "I"
-        },
         "addToMenu": {
           "hint": "static Item(boolean,boolean,ViewGroup,int,...)",
           "obfuscated": "e"
         }
       },
-      "obfuscated": "o8"
+      "obfuscated": "q8"
     },
     "org.telegram.ui.ActionBar.AlertDialog": {
       "fields": {},
       "hint": "Builder API",
-      "methods": {
-        "setItems": {
-          "hint": "CharSequence[]",
-          "obfuscated": "j"
-        },
-        "setNegativeButton": {
-          "hint": "String, od",
-          "obfuscated": "l"
-        },
-        "setPositiveButton": {
-          "hint": "String, od",
-          "obfuscated": "q"
-        },
-        "setTitle": {
-          "hint": "CharSequence",
-          "obfuscated": "s"
-        },
-        "setView": {
-          "hint": "View",
-          "obfuscated": "y"
-        },
-        "show": {
-          "hint": "public final pd n()",
-          "obfuscated": "z"
-        }
-      },
-      "obfuscated": "me"
+      "methods": {},
+      "obfuscated": "bf"
     },
     "org.telegram.ui.ActionBar.AlertDialog$Builder": {
       "fields": {},
@@ -876,10 +745,10 @@
       "methods": {
         "onClick": {
           "hint": "pd, int",
-          "obfuscated": "v"
+          "obfuscated": "s"
         }
       },
-      "obfuscated": "je"
+      "obfuscated": "ye"
     },
     "org.telegram.ui.ActionBar.BaseFragment": {
       "fields": {},
@@ -887,22 +756,22 @@
       "methods": {
         "getContext": {
           "hint": "Context",
-          "obfuscated": "H0"
+          "obfuscated": "K0"
         },
         "getMessagesController": {
           "hint": "MessagesController",
-          "obfuscated": "V0"
+          "obfuscated": "Z0"
         },
         "getUserConfig": {
           "hint": "UserConfig",
-          "obfuscated": "k1"
+          "obfuscated": "n1"
         },
         "presentFragment": {
           "hint": "presentFragment(c)",
-          "obfuscated": "Y1"
+          "obfuscated": "b2"
         }
       },
-      "obfuscated": "md0"
+      "obfuscated": "re0"
     },
     "org.telegram.ui.ActionBar.SimpleTextView": {
       "fields": {},
@@ -913,7 +782,7 @@
           "obfuscated": "C"
         }
       },
-      "obfuscated": "xla"
+      "obfuscated": "tpa"
     },
     "org.telegram.ui.ActionBar.Theme": {
       "fields": {
@@ -927,13 +796,8 @@
         }
       },
       "hint": "Theme colors",
-      "methods": {
-        "getActiveTheme": {
-          "hint": null,
-          "obfuscated": "R0"
-        }
-      },
-      "obfuscated": "dae"
+      "methods": {},
+      "obfuscated": "mee"
     },
     "org.telegram.ui.ActionBar.Theme$ThemeInfo": {
       "fields": {},
@@ -944,39 +808,39 @@
           "obfuscated": "o"
         }
       },
-      "obfuscated": "cae"
+      "obfuscated": "lee"
     },
     "org.telegram.ui.Cells.ChatMessageCell": {
       "fields": {
         "currentTimeString": {
           "hint": "CharSequence",
-          "obfuscated": "X9"
+          "obfuscated": "Z9"
         },
         "timeTextWidth": {
           "hint": "int",
-          "obfuscated": "U9"
+          "obfuscated": "W9"
         },
         "timeWidth": {
           "hint": "int",
-          "obfuscated": "T9"
+          "obfuscated": "V9"
         }
       },
       "hint": "ImportedMessages",
       "methods": {
         "getMessageObject": {
           "hint": "public final <MessageObject> \\w*()",
-          "obfuscated": "t"
+          "obfuscated": "s"
         },
         "measureTime": {
           "hint": "final void \\w*(<MessageObject>",
-          "obfuscated": "w4"
+          "obfuscated": "u4"
         },
         "setMessageContent": {
           "hint": "final void \\w*(<MessageObject> \\w*, <MessageObject.GroupedMessages>",
-          "obfuscated": "g5"
+          "obfuscated": "d5"
         }
       },
-      "obfuscated": "p72"
+      "obfuscated": "w82"
     },
     "org.telegram.ui.ChatActivity": {
       "fields": {
@@ -997,27 +861,27 @@
       "methods": {
         "addSponsoredMessages": {
           "hint": "https://t\\.me",
-          "obfuscated": "D2"
+          "obfuscated": "G2"
         },
         "createView": {
           "hint": "View createView(Context)",
-          "obfuscated": "s0"
+          "obfuscated": "v0"
         },
         "fillMessageMenu": {
           "hint": "public final void \\w*(<MessageObject> \\w*, ArrayList ",
-          "obfuscated": "H4"
-        },
-        "sendSecretMediaDelete": {
-          "hint": "public final \\w* \\w*(<MessageObject> \\w*)",
-          "obfuscated": "S7"
-        },
-        "sendSecretMessageRead": {
-          "hint": "public final \\w* \\w*(<MessageObject> \\w*, boolean \\w*)",
-          "obfuscated": "T7"
+          "obfuscated": "K4"
         },
         "scheduleMessageDestruction": {
           "hint": "schedules TTL message destruction when viewed",
-          "obfuscated": "T7"
+          "obfuscated": "W7"
+        },
+        "sendSecretMediaDelete": {
+          "hint": "public final \\w* \\w*(<MessageObject> \\w*)",
+          "obfuscated": "V7"
+        },
+        "sendSecretMessageRead": {
+          "hint": "public final \\w* \\w*(<MessageObject> \\w*, boolean \\w*)",
+          "obfuscated": "W7"
         }
       },
       "obfuscated": "org.telegram.ui.ChatActivity"
@@ -1031,7 +895,7 @@
           "obfuscated": "i"
         }
       },
-      "obfuscated": "mz0"
+      "obfuscated": "n01"
     },
     "org.telegram.ui.Components.BulletinFactory": {
       "fields": {},
@@ -1042,7 +906,7 @@
           "obfuscated": "J"
         }
       },
-      "obfuscated": "tz0"
+      "obfuscated": "u01"
     },
     "org.telegram.ui.Components.ColoredImageSpan": {
       "fields": {
@@ -1053,16 +917,12 @@
       },
       "hint": "isRelativeSize",
       "methods": {
-        "setOverrideColor": {
-          "hint": null,
-          "obfuscated": "setOverrideColor"
-        },
         "setSize": {
           "hint": null,
           "obfuscated": "c"
         }
       },
-      "obfuscated": "fi2"
+      "obfuscated": "nj2"
     },
     "org.telegram.ui.Components.ItemOptions": {
       "fields": {},
@@ -1072,16 +932,20 @@
           "hint": "int, CharSequence, Runnable, boolean",
           "obfuscated": "b"
         },
+        "makeOptions": {
+          "hint": null,
+          "obfuscated": "S"
+        },
         "setGravity": {
           "hint": "public final void V(int)",
-          "obfuscated": "j0"
+          "obfuscated": "k0"
         },
         "show": {
-          "hint": "public final void Z()",
-          "obfuscated": "Z"
+          "hint": "public final void s0()",
+          "obfuscated": "s0"
         }
       },
-      "obfuscated": "nt5"
+      "obfuscated": "yv5"
     },
     "org.telegram.ui.Components.UItem": {
       "fields": {
@@ -1092,7 +956,7 @@
       },
       "hint": null,
       "methods": {},
-      "obfuscated": "dve"
+      "obfuscated": "qze"
     },
     "org.telegram.ui.Components.UpdateLayout": {
       "fields": {},
@@ -1103,18 +967,13 @@
           "obfuscated": "updateAppUpdateViews"
         }
       },
-      "obfuscated": "eze"
+      "obfuscated": "r3f"
     },
     "org.telegram.ui.Components.VideoPlayer": {
       "fields": {},
       "hint": null,
-      "methods": {
-        "getFile": {
-          "hint": null,
-          "obfuscated": "getFile"
-        }
-      },
-      "obfuscated": "w4f"
+      "methods": {},
+      "obfuscated": "l9f"
     },
     "org.telegram.ui.PeerColorActivity": {
       "fields": {
@@ -1131,7 +990,7 @@
       "methods": {
         "apply": {
           "hint": "below \\w*(this.isDark, true);",
-          "obfuscated": "C2"
+          "obfuscated": "F2"
         }
       },
       "obfuscated": "org.telegram.ui.PeerColorActivity"
@@ -1149,7 +1008,7 @@
       },
       "hint": "public class \\w* extends FrameLayout",
       "methods": {},
-      "obfuscated": "xb8"
+      "obfuscated": "hf8"
     },
     "org.telegram.ui.ProfileActivity": {
       "fields": {
@@ -1190,23 +1049,19 @@
       "methods": {
         "editRow": {
           "hint": "public final boolean \\w*(final int \\w*, View \\w*)",
-          "obfuscated": "W2"
+          "obfuscated": "b3"
         },
         "processOnClickOrPress": {
           "hint": "RestrictionReason",
-          "obfuscated": "U3"
+          "obfuscated": "d4"
         },
         "updateOnlineText": {
           "hint": null,
-          "obfuscated": "Q4"
+          "obfuscated": "Z4"
         },
         "updateProfileData": {
           "hint": "\"avatar\",",
-          "obfuscated": "R4"
-        },
-        "usernameRowClick": {
-          "hint": null,
-          "obfuscated": "usernameRowClick"
+          "obfuscated": "a5"
         }
       },
       "obfuscated": "org.telegram.ui.ProfileActivity"
@@ -1267,26 +1122,35 @@
       },
       "obfuscated": "org.telegram.ui.SecretMediaViewer"
     },
-    "org.telegram.ui.SecretMediaViewer$openMediaInline": {
-      "fields": {},
-      "hint": null,
-      "methods": {
-        "openMedia": {
+    "org.telegram.ui.Stories.PeerStoriesView": {
+      "fields": {
+        "currentAccount": {
           "hint": null,
-          "obfuscated": "openMedia"
+          "obfuscated": "l2"
+        },
+        "storyHolder": {
+          "hint": null,
+          "obfuscated": "x1"
         }
       },
-      "obfuscated": "org.telegram.ui.SecretMediaViewer$openMediaInline"
+      "hint": null,
+      "methods": {
+        "saveCurrentStory": {
+          "hint": "void()",
+          "obfuscated": "U0"
+        }
+      },
+      "obfuscated": "org.telegram.ui.Stories.c"
     },
     "org.telegram.ui.Stories.PeerStoriesView$StoryItemHolder": {
       "fields": {
-        "storyItem": {
-          "hint": null,
-          "obfuscated": "a"
-        },
         "secondaryStory": {
           "hint": null,
           "obfuscated": "b"
+        },
+        "storyItem": {
+          "hint": null,
+          "obfuscated": "a"
         }
       },
       "hint": "https://t.me/%1",
@@ -1296,81 +1160,33 @@
           "obfuscated": "a"
         }
       },
-      "obfuscated": "be8"
-    },
-    "org.telegram.ui.Stories.StoriesController": {
-      "fields": {},
-      "hint": "TL_stories.PeerStories",
-      "methods": {
-        "markStoryAsRead": {
-          "hint": "public final boolean \\w*(TL_stories.PeerStories \\w*, TL_stories.StoryItem \\w*, boolean \\w*)",
-          "obfuscated": "V"
-        }
-      },
-      "obfuscated": "a6b"
-    },
-    "tw.nekomimi.nekogram.helpers.remote.UpdateHelper": {
-      "fields": {},
-      "hint": null,
-      "methods": {},
-      "obfuscated": "dze"
+      "obfuscated": "lh8"
     },
     "org.telegram.ui.Stories.PeerStoriesView$StoryMenu": {
+      "fields": {
+        "resourcesProvider": {
+          "hint": null,
+          "obfuscated": "n"
+        },
+        "viewer": {
+          "hint": null,
+          "obfuscated": "L"
+        }
+      },
+      "hint": null,
       "methods": {
         "populate": {
           "hint": "void(ActionBarPopupWindowLayout)",
           "obfuscated": "j"
         }
       },
-      "fields": {
-        "viewer": {
-          "hint": null,
-          "obfuscated": "L"
-        },
-        "resourcesProvider": {
-          "hint": null,
-          "obfuscated": "n"
-        }
-      },
-      "hint": null,
-      "obfuscated": "xd8"
+      "obfuscated": "ih8"
     },
-    "org.telegram.ui.Stories.PeerStoriesView": {
-      "methods": {
-        "saveCurrentStory": {
-          "hint": "void()",
-          "obfuscated": "e1"
-        }
-      },
-      "fields": {
-        "currentAccount": {
-          "hint": null,
-          "obfuscated": "v2"
-        },
-        "storyHolder": {
-          "hint": null,
-          "obfuscated": "H1"
-        }
-      },
-      "hint": null,
-      "obfuscated": "org.telegram.ui.Stories.c"
-    },
-    "org.telegram.tgnet.tl.TL_stories$StoryItem": {
-      "methods": {},
-      "fields": {
-        "dialogId": {
-          "hint": null,
-          "obfuscated": "B"
-        }
-      },
-      "hint": null,
-      "obfuscated": "lsd"
-    },
-    "org.telegram.tgnet.tl.TL_stories$TL_storyItemSkipped": {
-      "methods": {},
+    "tw.nekomimi.nekogram.helpers.remote.UpdateHelper": {
       "fields": {},
       "hint": null,
-      "obfuscated": "mud"
+      "methods": {},
+      "obfuscated": "p3f"
     }
   }
 }

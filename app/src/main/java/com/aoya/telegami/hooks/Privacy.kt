@@ -191,7 +191,9 @@ object Privacy {
             // again (for example when the online state changes). Re-apply the
             // offline label after the renderer runs so it cannot stick.
             runCatching {
-                val updateOnlineText = classLoader.findMethod(PROFILE_ACTIVITY_CN, "updateOnlineText", 0)
+                val updateOnlineText =
+                    runCatching { classLoader.findMethod(PROFILE_ACTIVITY_CN, "updateOnlineText", 0) }
+                        .getOrElse { classLoader.findMethod(PROFILE_ACTIVITY_CN, "updateOnlineText", 1) }
                 xposed.hook(updateOnlineText).intercept { chain ->
                     val result = chain.proceed(chain.args.toTypedArray())
                     try {
