@@ -2,7 +2,7 @@
   "variant": "nekogram",
   "package_name": "tw.nekomimi.nekogram",
   "version": "13.4.6",
-  "version_code": 7421,
+  "version_code": 74210,
   "updated": "2027-01-01",
   "mappings": {
     "org.telegram.SQLite.SQLiteCursor": {
