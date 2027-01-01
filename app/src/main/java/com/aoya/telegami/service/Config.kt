@@ -1,7 +1,6 @@
 package com.aoya.telegami.service
 
 import android.content.SharedPreferences
-import com.aoya.telegami.util.logd
 import com.aoya.telegami.util.logi
 import com.aoya.telegami.util.logw
 import java.util.concurrent.ConcurrentHashMap
@@ -9,6 +8,8 @@ import java.util.concurrent.CopyOnWriteArrayList
 
 object Config {
     private var featPref: SharedPreferences? = null
+    @Volatile
+    private var featureListenerRegistered = false
     private val featureCache = ConcurrentHashMap<String, Boolean>()
     private val listeners = CopyOnWriteArrayList<(String?) -> Unit>()
 
@@ -37,28 +38,24 @@ object Config {
         featPref?.let { runCatching { it.unregisterOnSharedPreferenceChangeListener(listener) } }
         featPref = preferences
         reload(preferences)
-        runCatching { preferences.registerOnSharedPreferenceChangeListener(listener) }
-            .onFailure { logw("Feature flag listener unavailable: ${it.message}") }
+        featureListenerRegistered =
+            runCatching { preferences.registerOnSharedPreferenceChangeListener(listener) }
+                .onFailure { logw("Feature flag listener unavailable: ${it.message}") }
+                .isSuccess
         logi("Loaded ${featureCache.size} remote feature flags")
     }
 
     fun isFeatureEnabled(featureKey: String): Boolean {
-        val enabled =
-            featureCache[featureKey]
-                ?: runCatching { featPref?.getBoolean(featureKey, false) }.getOrNull()
-                ?: false
-        logd("Read remote feature $featureKey: $enabled")
-        return enabled
+        featureCache[featureKey]?.let { return it }
+        val enabled = runCatching { featPref?.getBoolean(featureKey, false) }.getOrNull() ?: false
+        if (!featureListenerRegistered) return enabled
+        return featureCache.putIfAbsent(featureKey, enabled) ?: enabled
     }
 
     fun getFeatureValue(
         featureKey: String,
         defaultValue: Int = 0,
-    ): Int {
-        val value = featPref?.getInt(featureKey, defaultValue) ?: defaultValue
-        logd("Read remote feature value $featureKey: $value")
-        return value
-    }
+    ): Int = featPref?.getInt(featureKey, defaultValue) ?: defaultValue
 
     private fun reload(preferences: SharedPreferences) {
         featureCache.clear()

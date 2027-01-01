@@ -22,8 +22,6 @@ object MarkMessages {
         get() = Config.isFeatureEnabled("MarkMessagesDeleted")
     val isMarkEditedEnabled: Boolean
         get() = Config.isFeatureEnabled("MarkMessagesEdited")
-    val isAnyMarkEnabled: Boolean
-        get() = isMarkDeletedEnabled || isMarkEditedEnabled
 
     val deleteDrawableWidth: Int by lazy {
         Telegami.getDrawableResource("msg_delete")?.let {
@@ -42,8 +40,7 @@ object MarkMessages {
     ) {
         val createView = classLoader.findMethod(CHAT_ACTIVITY_CN, "createView", 1)
         xposed.hook(createView).intercept { chain ->
-            val args = chain.args.toMutableList()
-            val result = chain.proceed(args.toTypedArray())
+            val result = chain.proceed()
             try {
                 val o = ChatActivity(chain.thisObject!!)
                 if (Globals.isShowDeletedEnabled()) {
@@ -56,58 +53,44 @@ object MarkMessages {
         }
         val measureTime = classLoader.findMethod(CHAT_MESSAGE_CELL_CN, "measureTime")
         xposed.hook(measureTime).intercept { chain ->
-            val args = chain.args.toMutableList()
-            val result = chain.proceed(args.toTypedArray())
+            val result = chain.proceed()
             try {
-                if (!isAnyMarkEnabled) return@intercept result
+                val markDeleted = isMarkDeletedEnabled
+                val markEdited = isMarkEditedEnabled
+                if (!markDeleted && !markEdited) return@intercept result
                 val msgCell = ChatMessageCell(chain.thisObject!!)
-                val msgObj = MessageObject(args[0]!!)
-                val dialogId = msgObj.getDialogId()
-                val mid = msgObj.getId()
+                val msgObj = MessageObject(chain.args[0]!!)
+                val timeStr = msgCell.currentTimeString
 
-                var timeStr = msgCell.currentTimeString
+                var replacement: CharSequence? = null
+                var isDeleted = false
+                if (markDeleted && Globals.isShowDeletedEnabled()) {
+                    val deleted = Globals.getDeletedMessage(msgObj.getDialogId(), msgObj.getId())
+                    if (deleted != null) {
+                        isDeleted = true
+                        replacement = MessageHelper.createDeletedString(deleted)
+                    }
+                }
+                if (!isDeleted && markEdited) {
+                    val edited = MessageHelper.replaceEditedMarker(timeStr, msgObj)
+                    if (edited !== timeStr) replacement = edited
+                }
+                if (replacement == null) return@intercept result
+                val replacementText = replacement
+
+                val oldWidth = ceil(Theme.chatTimePaint.measureText(timeStr, 0, timeStr.length)).toInt()
+                val newWidth = ceil(Theme.chatTimePaint.measureText(replacementText, 0, replacementText.length)).toInt()
                 var timeTextWidth = msgCell.timeTextWidth
                 var timeWidth = msgCell.timeWidth
-
-                var isDeleted = false
-                val oldWidth = ceil(Theme.chatTimePaint.measureText(timeStr, 0, timeStr.length)).toInt()
-                if (isMarkDeletedEnabled) {
-                    val deleted = Globals.getDeletedMessage(dialogId, mid)
-                    isDeleted = deleted != null
-                    if (deleted != null) {
-                        timeStr = MessageHelper.createDeletedString(deleted)
-                        val newWidth = ceil(Theme.chatTimePaint.measureText(timeStr, 0, timeStr.length)).toInt()
-
-                        val dwidth = newWidth - oldWidth
-                        if (dwidth != 0 && deleteDrawableWidth != 0) {
-                            val drawableAdjustment =
-                                (Theme.chatTimePaint.textSize - AndroidUtilities.dp(2.0f)).toInt()
-                            timeTextWidth += drawableAdjustment + dwidth
-                            timeWidth += drawableAdjustment + 5 * dwidth / 6
-                        }
-                    }
+                val dwidth = newWidth - oldWidth
+                val drawableWidth = if (isDeleted) deleteDrawableWidth else editDrawableWidth
+                if (dwidth != 0 && drawableWidth != 0) {
+                    val drawableAdjustment =
+                        (Theme.chatTimePaint.textSize - AndroidUtilities.dp(2.0f)).toInt()
+                    timeTextWidth += drawableAdjustment + dwidth
+                    timeWidth += drawableAdjustment + 5 * dwidth / 6
                 }
-                if (!isDeleted) {
-                    if (isMarkEditedEnabled) {
-                        val replaced = MessageHelper.replaceWithIcon(timeStr)
-                        timeStr =
-                            if (replaced === timeStr) {
-                                MessageHelper.replaceEditedMarker(timeStr, msgObj)
-                            } else {
-                                replaced
-                            }
-                        val newWidth = ceil(Theme.chatTimePaint.measureText(timeStr, 0, timeStr.length)).toInt()
-
-                        val dwidth = newWidth - oldWidth
-                        if (dwidth != 0 && editDrawableWidth != 0) {
-                            val drawableAdjustment =
-                                (Theme.chatTimePaint.textSize - AndroidUtilities.dp(2.0f)).toInt()
-                            timeTextWidth += drawableAdjustment + dwidth
-                            timeWidth += drawableAdjustment + 5 * dwidth / 6
-                        }
-                    }
-                }
-                msgCell.currentTimeString = timeStr
+                msgCell.currentTimeString = replacementText
                 msgCell.timeTextWidth = timeTextWidth
                 msgCell.timeWidth = timeWidth
             } catch (throwable: Throwable) {

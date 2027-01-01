@@ -45,6 +45,8 @@ object MessageHelper {
     ): CharSequence {
         val owner = msgObj.messageOwner ?: return text
         if (owner.editDate == 0) return text
+        val replaced = replaceWithIcon(text)
+        if (replaced !== text) return replaced
         val time =
             LocaleController
                 .getInstance()
